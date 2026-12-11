@@ -1,0 +1,6 @@
+,keluhan,lainnya,pemesanan,rekomendasi_paket,tanya_produk,macro avg
+TF-IDF karakter + Linear SVM,0.846,0.571,0.862,0.941,0.553,0.755
+TF-IDF karakter + Logistic Regression,0.88,0.605,0.893,0.941,0.6,0.784
+TF-IDF kata + Logistic Regression,0.863,0.41,0.842,0.852,0.449,0.683
+TF-IDF kata + Complement Naive Bayes,0.894,0.378,0.746,0.836,0.409,0.653
+"TF-IDF karakter + MLP (neural, dilatih sendiri)",0.816,0.5,0.862,0.96,0.642,0.756
