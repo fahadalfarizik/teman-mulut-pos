@@ -1,0 +1,27 @@
+text,intent,pred,confidence
+"Selamat siang, apakah Anda mengetahui berita terbaru mengenai harga BBM hari ini?",lainnya,tanya_produk,0.686
+bisa bayar pake qris gak kak?,tanya_produk,lainnya,0.609
+gaji karyawan di sini brp ya kak,lainnya,tanya_produk,0.548
+"Selamat pagi, saya memesan dimsum keju namun yang datang justru dimsum original.",keluhan,pemesanan,0.545
+cara bikin mochi biar kenyal gimana sih,lainnya,tanya_produk,0.535
+"Permisi, berapa harga satu porsi Dimsum Original?",tanya_produk,pemesanan,0.531
+kalo bikin saus mentai sendiri di rumah gimana caranya,lainnya,tanya_produk,0.496
+"Prakiraan cuaca besok untuk wilayah Jawa Barat bagaimana, ya?",lainnya,tanya_produk,0.44
+"cara pesennya gmn sih kak, lewat wa aja?",tanya_produk,lainnya,0.423
+kalo dimsum udah dibeli bisa disimpen di freezer gak?,tanya_produk,keluhan,0.421
+Apakah ada lowongan pekerjaan untuk bagian produksi dimsum?,lainnya,tanya_produk,0.417
+Boleh tahu film apa yang sedang ramai ditonton minggu ini?,lainnya,tanya_produk,0.397
+Apakah toko masih buka sampai malam ini?,tanya_produk,lainnya,0.394
+"kok dpt mochi birthday, padahal gw pesen mochi mix",keluhan,pemesanan,0.379
+"Selamat pagi, boleh saya tahu jam operasional Teman Mulut?",tanya_produk,keluhan,0.355
+gunung tertinggi di dunia apa ya,lainnya,rekomendasi_paket,0.348
+"lokasinya dmn ya, bisa ambil langsung gak",tanya_produk,lainnya,0.339
+Saya ingin bertanya mengenai cara melakukan pemesanan produk Anda.,tanya_produk,lainnya,0.331
+yah mochinya penyok semua pas dibuka,keluhan,tanya_produk,0.325
+"Dapatkan pinjaman online cepat cair tanpa jaminan, klik tautan berikut sekarang juga!",lainnya,keluhan,0.323
+makasih ya kak,lainnya,tanya_produk,0.319
+resep pangsit ayam yg renyah dong,lainnya,pemesanan,0.318
+aman gak dimsum keju buat bocil umur 4 tahun,tanya_produk,pemesanan,0.316
+semalem persib menang gak sih,lainnya,tanya_produk,0.304
+"aku gak suka pedes, enaknya dimsum rasa apa sm mochi ya",rekomendasi_paket,pemesanan,0.3
+yg lebih gurih antara mentai sm keju yg mana kak,tanya_produk,rekomendasi_paket,0.295

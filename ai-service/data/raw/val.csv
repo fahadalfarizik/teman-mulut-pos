@@ -1,0 +1,21 @@
+text,intent
+pesenan blm dtg2,keluhan
+dimsum ori 1 porsi,pemesanan
+semalem persib menang gak sih,lainnya
+"untuk hadiah ulang tahun teman kantor, menu apa yang bagus ya? Dana sekitar 120 ribu.",rekomendasi_paket
+"ultah ortu minggu depan, 12 org, budget 350rb, menu apa yg cocok",rekomendasi_paket
+"kak ada paket hemat buat nemenin nonton bareng gak, 6 orang, 90k",rekomendasi_paket
+"Kami kurang puas, tiramisu yang datang sudah tidak dingin dan teksturnya lembek.",keluhan
+"Selamat malam, saya ingin memesan Mochi Mix dua box, Dimsum Keju satu porsi, dan Tiramisu Classic satu box. Terima kasih banyak.",pemesanan
+order tiramis 4 pcs yg dingin ya min,pemesanan
+"jual followers ig murah kak, cek bio kami ya",lainnya
+"dimsum ori nya keras bgt, kyk udah kemaren",keluhan
+"yg kemarin lagi dong kak, 3 box ya",pemesanan
+bisa bayar pake qris gak kak?,tanya_produk
+Apakah ada lowongan pekerjaan untuk bagian produksi dimsum?,lainnya
+"selamat siang, saya ingin membeli menu dengan anggaran 100.000, kira-kira apa yang cocok?",rekomendasi_paket
+"Prakiraan cuaca besok untuk wilayah Jawa Barat bagaimana, ya?",lainnya
+Saya ingin bertanya mengenai cara melakukan pemesanan produk Anda.,tanya_produk
+ongkir ke luar sumedang brp ya,tanya_produk
+"Selamat siang, pesanan saya belum tiba padahal sudah melewati jadwal yang dijanjikan.",keluhan
+"Selamat pagi, boleh saya tahu jam operasional Teman Mulut?",tanya_produk

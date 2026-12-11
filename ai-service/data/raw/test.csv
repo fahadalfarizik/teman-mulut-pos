@@ -1,0 +1,26 @@
+text,intent
+"Mohon maaf, apakah Dimsum Keju sedang kosong hari ini?",tanya_produk
+"antre di gerai lama bgt, udh 40 menit blm dilayanin",keluhan
+"ngemil bareng 3 temen enaknya pesen apa, budget 60rb an",rekomendasi_paket
+Saya ingin tahu resep tiramisu yang mudah dibuat sendiri di rumah.,lainnya
+ready gak dimsum ori hari ini?,tanya_produk
+Di mana lokasi toko Anda berada? Terima kasih.,tanya_produk
+Mochi yang saya terima terasa keras dan tidak segar. Terima kasih atas perhatiannya.,keluhan
+"tiramis sm dimsum ori cocok dipaketin gak? buat berdua, 70rb",rekomendasi_paket
+jasa servis hp ada gak sih,lainnya
+"order pangsit ayam 4 porsi ya min, yg gak pedas semua",pemesanan
+rekomen dong,rekomendasi_paket
+ibukota australia itu sydney bukan sih,lainnya
+"udh tf dr tadi pagi tp blm ada kabar diproses, gmn nih",keluhan
+"pengen yg manis2 doang, ada saran gak",rekomendasi_paket
+"sm temen 4 org, duit 80k, pesen apa ya biar kenyang",rekomendasi_paket
+"Halo, saya mau pesan seperti pesanan saya yang terakhir ya. Terima kasih.",pemesanan
+"pangsit ayamnya asem, kyknya basi deh",keluhan
+isiin pulsa dong kak,lainnya
+mau pesan dong,pemesanan
+halo kak,lainnya
+"Selamat sore, apakah tersedia pembayaran melalui QRIS atau transfer bank?",tanya_produk
+rasa mochi mix ada apa aja blm tau nih,tanya_produk
+"tiramisunya tumpah kemana2, box nya basah semua",keluhan
+pesen dimsum mentai 3 sausnya dipisah ya,pemesanan
+"pesen mochi mix 1 box sm pangsit ayam 2 porsi, ambil jam 7 malem ya",pemesanan

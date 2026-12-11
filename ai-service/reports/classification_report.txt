@@ -1,0 +1,11 @@
+                   precision    recall  f1-score   support
+
+          keluhan       0.67      0.80      0.73         5
+          lainnya       0.80      0.80      0.80         5
+        pemesanan       0.75      0.60      0.67         5
+rekomendasi_paket       0.80      0.80      0.80         5
+     tanya_produk       0.60      0.60      0.60         5
+
+         accuracy                           0.72        25
+        macro avg       0.72      0.72      0.72        25
+     weighted avg       0.72      0.72      0.72        25
