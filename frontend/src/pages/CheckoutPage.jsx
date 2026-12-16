@@ -1,5 +1,7 @@
 
-import { ArrowLeft, LockKeyhole, ReceiptText } from 'lucide-react'
+import { ArrowLeft, ReceiptText } from 'lucide-react'
+
+import PaymentMethodPanel from '../components/checkout/PaymentMethodPanel'
 import { formatRupiah } from '../utils/formatRupiah'
 
 export default function CheckoutPage({
@@ -7,6 +9,7 @@ export default function CheckoutPage({
   note,
   onNoteChange,
   onBack,
+  onComplete,
 }) {
   const totalQuantity = cart.reduce(
     (sum, item) => sum + item.qty,
@@ -24,22 +27,28 @@ export default function CheckoutPage({
       className="min-h-full min-w-0 bg-[#F7F7F5] p-3 sm:p-5 lg:p-6"
     >
       <div className="mx-auto w-full max-w-6xl">
+        {/* Back to POS */}
         <button
           type="button"
           onClick={onBack}
-          className="mb-5 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-[#754536] hover:bg-[#F5E5E8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#754536]"
+          className="mb-5 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-[#754536] transition hover:bg-[#F5E5E8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#754536]"
         >
-          <ArrowLeft aria-hidden="true" size={19} />
+          <ArrowLeft
+            size={19}
+            aria-hidden="true"
+          />
           Kembali ke Kasir
         </button>
 
+        {/* Page heading */}
         <div className="mb-6">
           <h2 className="text-2xl font-bold text-[#25282B]">
             Checkout
           </h2>
 
           <p className="mt-2 text-sm text-[#60666D]">
-            Periksa kembali pesanan sebelum pembayaran.
+            Periksa kembali pesanan dan pilih metode
+            pembayaran.
           </p>
         </div>
 
@@ -49,6 +58,7 @@ export default function CheckoutPage({
             aria-labelledby="checkout-order-title"
             className="min-w-0 rounded-xl border border-[#DCE1E5] bg-white p-4 sm:p-6"
           >
+            {/* Order heading */}
             <div className="mb-5 flex items-start gap-3">
               <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-[#F5E5E8] text-[#754536]">
                 <ReceiptText
@@ -71,33 +81,47 @@ export default function CheckoutPage({
               </div>
             </div>
 
-            <ul className="divide-y divide-[#DCE1E5]">
-              {cart.map((item) => (
-                <li
-                  key={item.id}
-                  className="flex min-w-0 flex-wrap items-start justify-between gap-3 py-4"
-                >
-                  <div className="min-w-0 flex-1">
-                    <h4 className="break-words text-sm font-semibold text-[#25282B]">
-                      {item.name}
-                    </h4>
+            {/* Order items */}
+            {cart.length > 0 ? (
+              <ul className="divide-y divide-[#DCE1E5]">
+                {cart.map((item) => (
+                  <li
+                    key={item.id}
+                    className="flex min-w-0 flex-wrap items-start justify-between gap-3 py-4"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <h4 className="break-words text-sm font-semibold text-[#25282B]">
+                        {item.name}
+                      </h4>
 
-                    <p className="mt-1 text-sm text-[#60666D]">
-                      {item.variant}
+                      <p className="mt-1 text-sm text-[#60666D]">
+                        {item.variant}
+                      </p>
+
+                      <p className="mt-2 text-xs text-[#60666D]">
+                        {item.qty} × {formatRupiah(item.price)}
+                      </p>
+                    </div>
+
+                    <p className="shrink-0 text-sm font-bold tabular-nums text-[#754536]">
+                      {formatRupiah(item.price * item.qty)}
                     </p>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="rounded-lg bg-[#F7F7F5] p-5 text-center">
+                <p className="text-sm font-medium text-[#25282B]">
+                  Belum ada produk dalam pesanan.
+                </p>
 
-                    <p className="mt-2 text-xs text-[#60666D]">
-                      {item.qty} × {formatRupiah(item.price)}
-                    </p>
-                  </div>
+                <p className="mt-2 text-xs text-[#60666D]">
+                  Kembali ke kasir untuk menambahkan produk.
+                </p>
+              </div>
+            )}
 
-                  <p className="shrink-0 text-sm font-bold tabular-nums text-[#754536]">
-                    {formatRupiah(item.price * item.qty)}
-                  </p>
-                </li>
-              ))}
-            </ul>
-
+            {/* Order note */}
             <div className="mt-6 border-t border-[#DCE1E5] pt-5">
               <label
                 htmlFor="checkout-note"
@@ -136,25 +160,34 @@ export default function CheckoutPage({
               Total pembayaran
             </h3>
 
+            {/* Price summary */}
             <div className="mt-6 space-y-4">
               <div className="flex justify-between gap-3 text-sm text-[#60666D]">
                 <span>Jenis produk</span>
-                <span>{cart.length}</span>
+
+                <span className="tabular-nums">
+                  {cart.length}
+                </span>
               </div>
 
               <div className="flex justify-between gap-3 text-sm text-[#60666D]">
                 <span>Total item</span>
-                <span>{totalQuantity}</span>
+
+                <span className="tabular-nums">
+                  {totalQuantity}
+                </span>
               </div>
 
               <div className="flex justify-between gap-3 text-sm text-[#60666D]">
                 <span>Subtotal</span>
+
                 <span className="tabular-nums">
                   {formatRupiah(totalPrice)}
                 </span>
               </div>
             </div>
 
+            {/* Final total */}
             <div className="mt-6 border-t border-[#DCE1E5] pt-5">
               <p className="text-sm text-[#60666D]">
                 Total tagihan
@@ -168,34 +201,11 @@ export default function CheckoutPage({
               </p>
             </div>
 
-            <div className="mt-6 rounded-lg bg-[#F5E5E8] p-4">
-              <div className="flex items-start gap-2">
-                <LockKeyhole
-                  size={18}
-                  aria-hidden="true"
-                  className="mt-0.5 shrink-0 text-[#754536]"
-                />
-
-                <p className="text-xs leading-relaxed text-[#754536]">
-                  Ini merupakan ringkasan checkout dalam
-                  mode pengembangan. Belum ada pembayaran
-                  yang diproses atau transaksi yang
-                  disimpan.
-                </p>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              disabled
-              className="mt-5 flex min-h-12 w-full cursor-not-allowed items-center justify-center rounded-lg bg-[#754536] px-4 py-3 text-sm font-semibold text-white opacity-50"
-            >
-              Lanjut ke Pembayaran
-            </button>
-
-            <p className="mt-3 text-center text-xs text-[#60666D]">
-              Metode pembayaran dibuat pada Batch 04B.
-            </p>
+            {/* Payment methods and validation */}
+            <PaymentMethodPanel
+              total={totalPrice}
+              onComplete={onComplete}
+            />
           </aside>
         </div>
       </div>

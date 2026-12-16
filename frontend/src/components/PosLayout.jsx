@@ -11,14 +11,22 @@ import CartSidebar from './CartSidebar';
 import ProductSearch from './ProductSearch';
 import ProductCard from './ProductCard';
 import AiOrderModal from './AiOrderModal';
+
 import CheckoutPage from '../pages/CheckoutPage';
+import TransactionSuccessPage from '../pages/TransactionSuccessPage';
 
 import { PRODUCTS } from '../data/products';
 import { formatRupiah } from '../utils/formatRupiah';
 
 export default function PosLayout() {
+  // ========================================
+  // 1. STATE APLIKASI
+  // ========================================
+
   const [cart, setCart] = useState([]);
+
   const [searchQuery, setSearchQuery] = useState('');
+
   const [selectedCategory, setSelectedCategory] =
     useState('Semua');
 
@@ -27,12 +35,22 @@ export default function PosLayout() {
 
   const [isCartOpen, setIsCartOpen] =
     useState(false);
-  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
-  const [orderNote, setOrderNote] = useState('');
+
+  const [isCheckoutOpen, setIsCheckoutOpen] =
+    useState(false);
+
+  const [orderNote, setOrderNote] =
+    useState('');
+
+  const [completedTransaction, setCompletedTransaction] =
+    useState(null);
 
   const cartDialogRef = useRef(null);
 
-  // Existing cart business logic
+  // ========================================
+  // 2. FUNGSI KERANJANG
+  // ========================================
+
   const addToCart = (product) => {
     setCart((prevCart) => {
       const existingItem = prevCart.find(
@@ -47,7 +65,13 @@ export default function PosLayout() {
         );
       }
 
-      return [...prevCart, { ...product, qty: 1 }];
+      return [
+        ...prevCart,
+        {
+          ...product,
+          qty: 1,
+        },
+      ];
     });
   };
 
@@ -69,6 +93,10 @@ export default function PosLayout() {
     );
   };
 
+  // ========================================
+  // 3. PERHITUNGAN KERANJANG
+  // ========================================
+
   const totalItems = cart.reduce(
     (total, item) => total + item.qty,
     0
@@ -78,6 +106,10 @@ export default function PosLayout() {
     (total, item) => total + item.price * item.qty,
     0
   );
+
+  // ========================================
+  // 4. FILTER PRODUK
+  // ========================================
 
   const filteredProducts = PRODUCTS.filter((product) => {
     const query = searchQuery.trim().toLowerCase();
@@ -104,13 +136,23 @@ export default function PosLayout() {
     setSelectedCategory('Semua');
   };
 
+  // ========================================
+  // 5. MODAL TEMAN AI
+  // ========================================
+
   const openAiModal = () => {
     setIsCartOpen(false);
     setIsAiModalOpen(true);
   };
 
+  // ========================================
+  // 6. CHECKOUT
+  // ========================================
+
   const openCheckout = () => {
-    if (cart.length === 0) return;
+    if (cart.length === 0) {
+      return;
+    }
 
     setIsCartOpen(false);
     setIsAiModalOpen(false);
@@ -121,12 +163,94 @@ export default function PosLayout() {
     setIsCheckoutOpen(false);
   };
 
+  // ========================================
+  // 7. PENYELESAIAN TRANSAKSI SIMULASI
+  // ========================================
 
-  // Synchronize native dialog with React state.
+  const completeTransaction = (payment) => {
+    // Tidak boleh menyelesaikan keranjang kosong.
+    if (cart.length === 0 || totalBayar <= 0) {
+      return;
+    }
+
+    // Nominal pembayaran harus sesuai total POS.
+    if (!payment || payment.total !== totalBayar) {
+      return;
+    }
+
+    // Validasi pembayaran tunai.
+    const validCash =
+      payment.method === 'cash' &&
+      Number.isSafeInteger(payment.cashReceived) &&
+      payment.cashReceived >= totalBayar &&
+      payment.change ===
+        payment.cashReceived - totalBayar;
+
+    // Validasi konfirmasi manual QRIS.
+    const validQris =
+      payment.method === 'qris' &&
+      payment.qrisVerified === true;
+
+    if (!validCash && !validQris) {
+      return;
+    }
+
+    // Buat snapshot sebelum keranjang dikosongkan.
+    const confirmedAt = new Date();
+
+    const transaction = {
+      id: `DEMO-${confirmedAt.getTime()}`,
+      createdAt: confirmedAt.toISOString(),
+
+      items: cart.map((item) => ({
+        id: item.id,
+        name: item.name,
+        variant: item.variant,
+        category: item.category,
+        price: item.price,
+        qty: item.qty,
+      })),
+
+      note: orderNote,
+      total: totalBayar,
+      payment: { ...payment },
+    };
+
+    // Simpan hasil simulasi ke state React.
+    setCompletedTransaction(transaction);
+
+    // Kosongkan keranjang setelah konfirmasi valid.
+    setCart([]);
+    setOrderNote('');
+    setIsCheckoutOpen(false);
+    setIsCartOpen(false);
+  };
+
+  // ========================================
+  // 8. MULAI TRANSAKSI BARU
+  // ========================================
+
+  const startNewTransaction = () => {
+    setCompletedTransaction(null);
+    setCart([]);
+    setOrderNote('');
+    setSearchQuery('');
+    setSelectedCategory('Semua');
+    setIsCheckoutOpen(false);
+    setIsCartOpen(false);
+    setIsAiModalOpen(false);
+  };
+
+  // ========================================
+  // 9. SINKRONISASI DIALOG KERANJANG
+  // ========================================
+
   useEffect(() => {
     const dialog = cartDialogRef.current;
 
-    if (!dialog) return;
+    if (!dialog) {
+      return;
+    }
 
     if (isCartOpen && !dialog.open) {
       dialog.showModal();
@@ -135,7 +259,10 @@ export default function PosLayout() {
     }
   }, [isCartOpen]);
 
-  // Close mobile cart when switching to desktop.
+  // ========================================
+  // 10. RESPONSIVE CART
+  // ========================================
+
   useEffect(() => {
     const mediaQuery = window.matchMedia(
       '(min-width: 1280px)'
@@ -147,7 +274,10 @@ export default function PosLayout() {
       }
     };
 
-    mediaQuery.addEventListener('change', handleResize);
+    mediaQuery.addEventListener(
+      'change',
+      handleResize
+    );
 
     return () => {
       mediaQuery.removeEventListener(
@@ -156,6 +286,10 @@ export default function PosLayout() {
       );
     };
   }, []);
+
+  // ========================================
+  // 11. PROPS KERANJANG
+  // ========================================
 
   const cartProps = {
     cart,
@@ -166,6 +300,23 @@ export default function PosLayout() {
     onCheckout: openCheckout,
   };
 
+  // ========================================
+  // 12. HALAMAN TRANSAKSI SELESAI
+  // ========================================
+
+  if (completedTransaction) {
+    return (
+      <TransactionSuccessPage
+        transaction={completedTransaction}
+        onNewSale={startNewTransaction}
+      />
+    );
+  }
+
+  // ========================================
+  // 13. HALAMAN CHECKOUT
+  // ========================================
+
   if (isCheckoutOpen) {
     return (
       <CheckoutPage
@@ -173,16 +324,20 @@ export default function PosLayout() {
         note={orderNote}
         onNoteChange={setOrderNote}
         onBack={closeCheckout}
+        onComplete={completeTransaction}
       />
     );
   }
 
+  // ========================================
+  // 14. HALAMAN POS UTAMA
+  // ========================================
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-[#F7F7F5]">
       <div className="grid min-h-0 min-w-0 flex-1 grid-cols-1 gap-4 p-3 sm:p-5 xl:grid-cols-[minmax(0,1fr)_340px] 2xl:grid-cols-[minmax(0,1fr)_380px]">
 
-        {/* Product catalog */}
+        {/* KATALOG PRODUK */}
         <section
           aria-label="Katalog produk"
           className="flex min-h-0 min-w-0 flex-col gap-4"
@@ -201,13 +356,17 @@ export default function PosLayout() {
             <button
               type="button"
               onClick={openAiModal}
-              className="flex min-h-11 items-center gap-2 rounded-lg bg-[#F5E5E8] px-4 py-2 text-sm font-semibold text-[#754536] hover:bg-[#EED8DD] xl:hidden"
+              className="flex min-h-11 items-center gap-2 rounded-lg bg-[#F5E5E8] px-4 py-2 text-sm font-semibold text-[#754536] transition hover:bg-[#EED8DD] xl:hidden"
             >
-              <Sparkles size={18} />
+              <Sparkles
+                size={18}
+                aria-hidden="true"
+              />
               Teman AI
             </button>
           </div>
 
+          {/* PENCARIAN DAN FILTER */}
           <ProductSearch
             searchQuery={searchQuery}
             setSearchQuery={setSearchQuery}
@@ -228,6 +387,7 @@ export default function PosLayout() {
             </span>
           </div>
 
+          {/* GRID PRODUK */}
           {filteredProducts.length > 0 ? (
             <div className="grid min-w-0 grid-cols-2 content-start gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-3 2xl:grid-cols-4">
               {filteredProducts.map((product) => (
@@ -241,7 +401,10 @@ export default function PosLayout() {
           ) : (
             <div className="flex min-h-64 flex-col items-center justify-center rounded-xl border border-[#DCE1E5] bg-white p-6 text-center">
               <div className="mb-4 flex size-16 items-center justify-center rounded-full bg-[#F5E5E8] text-[#754536]">
-                <SearchX size={30} />
+                <SearchX
+                  size={30}
+                  aria-hidden="true"
+                />
               </div>
 
               <h3 className="font-bold text-[#25282B]">
@@ -255,7 +418,7 @@ export default function PosLayout() {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="mt-4 min-h-11 rounded-lg bg-[#754536] px-4 py-2 text-sm font-semibold text-white"
+                className="mt-4 min-h-11 rounded-lg bg-[#754536] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#5A2F21]"
               >
                 Reset pencarian
               </button>
@@ -263,14 +426,14 @@ export default function PosLayout() {
           )}
         </section>
 
-        {/* Desktop cart */}
+        {/* KERANJANG DESKTOP */}
         <div className="hidden min-w-0 xl:block">
           <div className="sticky top-0 h-[calc(100dvh-7rem)] min-h-96">
             <CartSidebar {...cartProps} />
           </div>
         </div>
 
-        {/* Tablet and mobile cart summary */}
+        {/* RINGKASAN KERANJANG TABLET DAN MOBILE */}
         <div className="sticky bottom-0 z-10 min-w-0 self-end rounded-xl border border-[#DCE1E5] bg-white p-3 shadow-lg xl:hidden">
           <button
             type="button"
@@ -281,6 +444,7 @@ export default function PosLayout() {
               <ShoppingCart
                 size={21}
                 className="shrink-0"
+                aria-hidden="true"
               />
 
               <div className="min-w-0 text-left">
@@ -299,20 +463,25 @@ export default function PosLayout() {
                 {formatRupiah(totalBayar)}
               </span>
 
-              <ArrowRight size={17} />
+              <ArrowRight
+                size={17}
+                aria-hidden="true"
+              />
             </div>
           </button>
         </div>
       </div>
 
-      {/* Tablet and mobile cart dialog */}
+      {/* DIALOG KERANJANG TABLET DAN MOBILE */}
       <dialog
         ref={cartDialogRef}
         aria-label="Keranjang pesanan"
         onCancel={() => setIsCartOpen(false)}
         onClose={() => setIsCartOpen(false)}
         onClick={(event) => {
-          if (event.target === event.currentTarget) {
+          if (
+            event.target === event.currentTarget
+          ) {
             setIsCartOpen(false);
           }
         }}
@@ -326,7 +495,7 @@ export default function PosLayout() {
         </div>
       </dialog>
 
-      {/* Existing AI simulation */}
+      {/* MODAL TEMAN AI */}
       {isAiModalOpen && (
         <AiOrderModal
           onClose={() => setIsAiModalOpen(false)}
