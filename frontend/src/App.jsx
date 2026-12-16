@@ -1,5 +1,6 @@
 
 import { lazy, Suspense } from 'react'
+import AppShell from './components/layout/AppShell'
 import PosLayout from './components/PosLayout'
 
 const DesignSystemPreview = import.meta.env.DEV
@@ -14,11 +15,21 @@ export default function App() {
 
   if (showDesignSystem && DesignSystemPreview) {
     return (
-      <Suspense fallback={<p>Memuat design system...</p>}>
+      <Suspense
+        fallback={
+          <p className="p-6 text-text-secondary">
+            Memuat design system...
+          </p>
+        }
+      >
         <DesignSystemPreview />
       </Suspense>
     )
   }
 
-  return <PosLayout />
+  return (
+    <AppShell>
+      <PosLayout />
+    </AppShell>
+  )
 }
