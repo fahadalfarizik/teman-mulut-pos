@@ -145,6 +145,59 @@ export default function PosLayout() {
     setIsAiModalOpen(true);
   };
 
+  const importReviewedOrder = (items) => {
+    if (!Array.isArray(items) || items.length === 0) {
+      return;
+    }
+
+    // Validasi ulang data sebelum mengubah keranjang.
+    const reviewedItems = items.map((entry) => ({
+      product: PRODUCTS.find(
+        (product) => product.id === entry.productId
+      ),
+      qty: entry.qty,
+    }));
+
+    const valid = reviewedItems.every(
+      (entry) =>
+        entry.product &&
+        Number.isInteger(entry.qty) &&
+        entry.qty >= 1 &&
+        entry.qty <= 99
+    );
+
+    if (!valid) {
+      return;
+    }
+
+    setCart((previousCart) => {
+      const updatedCart = [...previousCart];
+
+      reviewedItems.forEach(({ product, qty }) => {
+        const existingIndex = updatedCart.findIndex(
+          (item) => item.id === product.id
+        );
+
+        if (existingIndex >= 0) {
+          updatedCart[existingIndex] = {
+            ...updatedCart[existingIndex],
+            qty: updatedCart[existingIndex].qty + qty,
+          };
+        } else {
+          updatedCart.push({
+            ...product,
+            qty,
+          });
+        }
+      });
+
+      return updatedCart;
+    });
+
+    setIsAiModalOpen(false);
+  };
+
+
   // ========================================
   // 6. CHECKOUT
   // ========================================
@@ -499,6 +552,7 @@ export default function PosLayout() {
       {isAiModalOpen && (
         <AiOrderModal
           onClose={() => setIsAiModalOpen(false)}
+          onImport={importReviewedOrder}
         />
       )}
     </div>
