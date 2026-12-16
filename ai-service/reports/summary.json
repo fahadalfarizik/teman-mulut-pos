@@ -1,8 +1,8 @@
 {
   "best_model": "TF-IDF karakter + Logistic Regression",
-  "cv_macro_f1": 0.7728359788359787,
-  "test_macro_f1": 0.7187878787878789,
-  "test_accuracy": 0.72,
-  "n_train_val": 125,
-  "n_test": 25
+  "cv_macro_f1": 0.925506841665532,
+  "test_macro_f1": 0.9229857549857549,
+  "test_accuracy": 0.9230769230769231,
+  "n_train_val": 504,
+  "n_test": 65
 }
