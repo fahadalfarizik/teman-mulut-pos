@@ -1,10 +1,17 @@
 
-import { useEffect, useRef, useState } from 'react'
 import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
+import {
+  ArrowRight,
+  PanelRightClose,
+  PanelRightOpen,
   SearchX,
   ShoppingCart,
   Sparkles,
-  ArrowRight,
 } from 'lucide-react'
 
 import CartSidebar from './CartSidebar'
@@ -18,8 +25,11 @@ import TransactionSuccessPage from '../pages/TransactionSuccessPage'
 import { PRODUCTS } from '../data/products'
 import { formatRupiah } from '../utils/formatRupiah'
 
-export default function PosLayout({ onTransactionComplete }) {
-  // 1. STATE POS
+export default function PosLayout({
+  onTransactionComplete,
+  onRegisterAiImporter,
+}) {
+  // STATE POS
   const [cart, setCart] = useState([])
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategory, setSelectedCategory] =
@@ -31,9 +41,14 @@ export default function PosLayout({ onTransactionComplete }) {
   const [completedTransaction, setCompletedTransaction] =
     useState(null)
 
+  // STATE BARU: KERANJANG DESKTOP
+  // Berlaku selama aplikasi aktif, tanpa localStorage.
+  const [isDesktopCartVisible, setIsDesktopCartVisible] =
+    useState(true)
+
   const cartDialogRef = useRef(null)
 
-  // 2. KERANJANG
+  // KERANJANG
   const addToCart = (product) => {
     setCart((previousCart) => {
       const existingItem = previousCart.find(
@@ -48,7 +63,10 @@ export default function PosLayout({ onTransactionComplete }) {
         )
       }
 
-      return [...previousCart, { ...product, qty: 1 }]
+      return [
+        ...previousCart,
+        { ...product, qty: 1 },
+      ]
     })
   }
 
@@ -70,7 +88,7 @@ export default function PosLayout({ onTransactionComplete }) {
     )
   }
 
-  // 3. TOTAL KERANJANG
+  // TOTAL KERANJANG
   const totalItems = cart.reduce(
     (sum, item) => sum + item.qty,
     0
@@ -81,7 +99,7 @@ export default function PosLayout({ onTransactionComplete }) {
     0
   )
 
-  // 4. FILTER PRODUK
+  // PENCARIAN DAN FILTER
   const filteredProducts = PRODUCTS.filter((product) => {
     const query = searchQuery.trim().toLowerCase()
 
@@ -93,7 +111,8 @@ export default function PosLayout({ onTransactionComplete }) {
       .join(' ')
       .toLowerCase()
 
-    const matchesSearch = searchableText.includes(query)
+    const matchesSearch =
+      searchableText.includes(query)
 
     const matchesCategory =
       selectedCategory === 'Semua' ||
@@ -107,15 +126,16 @@ export default function PosLayout({ onTransactionComplete }) {
     setSelectedCategory('Semua')
   }
 
-  // 5. TEMAN AI
+  // TEMAN AI
   const openAiModal = () => {
     setIsCartOpen(false)
     setIsAiModalOpen(true)
   }
 
-  const importReviewedOrder = (items) => {
+  // Dipakai oleh modal POS dan halaman Teman AI.
+  const importReviewedOrder = useCallback((items) => {
     if (!Array.isArray(items) || items.length === 0) {
-      return
+      return false
     }
 
     const reviewedItems = items.map((entry) => ({
@@ -133,7 +153,7 @@ export default function PosLayout({ onTransactionComplete }) {
         entry.qty <= 99
     )
 
-    if (!valid) return
+    if (!valid) return false
 
     setCart((previousCart) => {
       const updatedCart = [...previousCart]
@@ -157,9 +177,19 @@ export default function PosLayout({ onTransactionComplete }) {
     })
 
     setIsAiModalOpen(false)
-  }
+    return true
+  }, [])
 
-  // 6. CHECKOUT
+  // Hubungkan impor dari halaman Teman AI.
+  useEffect(() => {
+    if (typeof onRegisterAiImporter !== 'function') {
+      return
+    }
+
+    return onRegisterAiImporter(importReviewedOrder)
+  }, [onRegisterAiImporter, importReviewedOrder])
+
+  // CHECKOUT
   const openCheckout = () => {
     if (cart.length === 0) return
 
@@ -172,7 +202,7 @@ export default function PosLayout({ onTransactionComplete }) {
     setIsCheckoutOpen(false)
   }
 
-  // 7. KONFIRMASI TRANSAKSI SIMULASI
+  // KONFIRMASI TRANSAKSI SIMULASI
   const completeTransaction = (payment) => {
     if (cart.length === 0 || totalBayar <= 0) {
       return
@@ -186,7 +216,8 @@ export default function PosLayout({ onTransactionComplete }) {
       payment.method === 'cash' &&
       Number.isSafeInteger(payment.cashReceived) &&
       payment.cashReceived >= totalBayar &&
-      payment.change === payment.cashReceived - totalBayar
+      payment.change ===
+        payment.cashReceived - totalBayar
 
     const validQris =
       payment.method === 'qris' &&
@@ -218,7 +249,6 @@ export default function PosLayout({ onTransactionComplete }) {
 
     setCompletedTransaction(transaction)
 
-    // Riwayat sesi tetap dicatat di AppShell.
     if (typeof onTransactionComplete === 'function') {
       onTransactionComplete(transaction)
     }
@@ -229,7 +259,7 @@ export default function PosLayout({ onTransactionComplete }) {
     setIsCartOpen(false)
   }
 
-  // 8. TRANSAKSI BARU
+  // TRANSAKSI BARU
   const startNewTransaction = () => {
     setCompletedTransaction(null)
     setCart([])
@@ -241,7 +271,7 @@ export default function PosLayout({ onTransactionComplete }) {
     setIsAiModalOpen(false)
   }
 
-  // 9. DIALOG KERANJANG
+  // DIALOG KERANJANG MOBILE DAN TABLET
   useEffect(() => {
     const dialog = cartDialogRef.current
 
@@ -254,9 +284,10 @@ export default function PosLayout({ onTransactionComplete }) {
     }
   }, [isCartOpen])
 
-  // 10. RESPONSIVE CART
   useEffect(() => {
-    const mediaQuery = window.matchMedia('(min-width: 1280px)')
+    const mediaQuery = window.matchMedia(
+      '(min-width: 1280px)'
+    )
 
     const handleResize = (event) => {
       if (event.matches) {
@@ -264,14 +295,24 @@ export default function PosLayout({ onTransactionComplete }) {
       }
     }
 
-    mediaQuery.addEventListener('change', handleResize)
+    mediaQuery.addEventListener(
+      'change',
+      handleResize
+    )
 
     return () => {
-      mediaQuery.removeEventListener('change', handleResize)
+      mediaQuery.removeEventListener(
+        'change',
+        handleResize
+      )
     }
   }, [])
 
-  // 11. PROPS KERANJANG
+  // KERANJANG DESKTOP
+  const toggleDesktopCart = () => {
+    setIsDesktopCartVisible((previous) => !previous)
+  }
+
   const cartProps = {
     cart,
     onIncrease: addToCart,
@@ -281,7 +322,7 @@ export default function PosLayout({ onTransactionComplete }) {
     onCheckout: openCheckout,
   }
 
-  // 12. HALAMAN TRANSAKSI SUKSES
+  // HALAMAN TRANSAKSI SUKSES
   if (completedTransaction) {
     return (
       <TransactionSuccessPage
@@ -291,7 +332,7 @@ export default function PosLayout({ onTransactionComplete }) {
     )
   }
 
-  // 13. HALAMAN CHECKOUT
+  // HALAMAN CHECKOUT
   if (isCheckoutOpen) {
     return (
       <CheckoutPage
@@ -304,10 +345,16 @@ export default function PosLayout({ onTransactionComplete }) {
     )
   }
 
-  // 14. HALAMAN POS
+  // HALAMAN POS
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-background">
-      <div className="grid min-h-0 min-w-0 flex-1 grid-cols-1 gap-4 p-3 sm:p-5 xl:grid-cols-[minmax(0,1fr)_340px] 2xl:grid-cols-[minmax(0,1fr)_380px]">
+      <div
+        className={`grid min-h-0 min-w-0 flex-1 grid-cols-1 gap-4 p-3 sm:p-5 ${
+          isDesktopCartVisible
+            ? 'xl:grid-cols-[minmax(0,1fr)_340px] 2xl:grid-cols-[minmax(0,1fr)_380px]'
+            : 'xl:grid-cols-1'
+        }`}
+      >
         {/* KATALOG PRODUK */}
         <section
           aria-label="Katalog produk"
@@ -324,17 +371,52 @@ export default function PosLayout({ onTransactionComplete }) {
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={openAiModal}
-              className="flex min-h-11 items-center gap-2 rounded-lg bg-primary-soft px-4 py-2 text-sm font-semibold text-primary transition hover:bg-background xl:hidden"
-            >
-              <Sparkles
-                size={18}
-                aria-hidden="true"
-              />
-              Teman AI
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              {/* TOMBOL TEMAN AI MOBILE DAN TABLET */}
+              <button
+                type="button"
+                onClick={openAiModal}
+                className="flex min-h-11 items-center gap-2 rounded-lg bg-primary-soft px-4 py-2 text-sm font-semibold text-primary transition hover:bg-background xl:hidden"
+              >
+                <Sparkles
+                  size={18}
+                  aria-hidden="true"
+                />
+                Teman AI
+              </button>
+
+              {/* TOMBOL BARU: TOGGLE KERANJANG DESKTOP */}
+              <button
+                type="button"
+                onClick={toggleDesktopCart}
+                aria-pressed={isDesktopCartVisible}
+                aria-controls="desktop-cart-panel"
+                className="hidden min-h-11 items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-semibold text-primary transition hover:border-primary hover:bg-primary-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary xl:inline-flex"
+              >
+                {isDesktopCartVisible ? (
+                  <>
+                    <PanelRightClose
+                      size={19}
+                      aria-hidden="true"
+                    />
+                    Sembunyikan Keranjang
+                  </>
+                ) : (
+                  <>
+                    <PanelRightOpen
+                      size={19}
+                      aria-hidden="true"
+                    />
+                    Tampilkan Keranjang
+                    {totalItems > 0 && (
+                      <span className="rounded-full bg-primary-soft px-2 py-0.5 text-xs font-bold text-primary">
+                        {totalItems}
+                      </span>
+                    )}
+                  </>
+                )}
+              </button>
+            </div>
           </div>
 
           {/* PENCARIAN DAN FILTER */}
@@ -360,7 +442,13 @@ export default function PosLayout({ onTransactionComplete }) {
 
           {/* GRID PRODUK */}
           {filteredProducts.length > 0 ? (
-            <div className="grid min-w-0 grid-cols-2 content-start gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-3 2xl:grid-cols-4">
+            <div
+              className={`grid min-w-0 grid-cols-2 content-start gap-3 sm:grid-cols-3 lg:grid-cols-4 ${
+                isDesktopCartVisible
+                  ? 'xl:grid-cols-3 2xl:grid-cols-4'
+                  : 'xl:grid-cols-4 2xl:grid-cols-5'
+              }`}
+            >
               {filteredProducts.map((product) => (
                 <ProductCard
                   key={product.id}
@@ -398,11 +486,19 @@ export default function PosLayout({ onTransactionComplete }) {
         </section>
 
         {/* KERANJANG DESKTOP */}
-        <div className="hidden min-w-0 xl:block">
+        <aside
+          id="desktop-cart-panel"
+          aria-label="Panel keranjang desktop"
+          className={
+            isDesktopCartVisible
+              ? 'hidden min-w-0 xl:block'
+              : 'hidden'
+          }
+        >
           <div className="sticky top-0 h-[calc(100dvh-7rem)] min-h-96">
             <CartSidebar {...cartProps} />
           </div>
-        </div>
+        </aside>
 
         {/* KERANJANG MOBILE DAN TABLET */}
         <div className="sticky bottom-0 z-10 min-w-0 self-end rounded-xl border border-border bg-surface p-3 shadow-lg xl:hidden">
@@ -464,7 +560,7 @@ export default function PosLayout({ onTransactionComplete }) {
         </div>
       </dialog>
 
-      {/* MODAL TEMAN AI */}
+      {/* MODAL TEMAN AI DI POS */}
       {isAiModalOpen && (
         <AiOrderModal
           onClose={() => setIsAiModalOpen(false)}

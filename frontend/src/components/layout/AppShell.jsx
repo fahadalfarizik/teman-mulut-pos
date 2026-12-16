@@ -2,6 +2,7 @@
 import {
   cloneElement,
   isValidElement,
+  useCallback,
   useEffect,
   useState,
 } from 'react'
@@ -16,17 +17,29 @@ import DashboardPage from '../../pages/DashboardPage'
 import ProductManagementPage from '../../pages/ProductManagementPage'
 import TransactionHistoryPage from '../../pages/TransactionHistoryPage'
 import AnalyticsPage from '../../pages/AnalyticsPage'
+import AiAssistantPage from '../../pages/AiAssistantPage'
+import SettingsPage from '../../pages/SettingsPage'
 
 export default function AppShell({ children }) {
   const [activePage, setActivePage] = useState('pos')
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
-  const [mobileMenuOpen, setMobileMenuOpen] =
-    useState(false)
-
-  // Riwayat transaksi sementara.
-  // Tidak menggunakan database atau localStorage.
+  // Transaksi demo disimpan selama sesi React aktif.
   const [sessionTransactions, setSessionTransactions] =
     useState([])
+
+  // Penghubung impor hasil Teman AI ke keranjang POS.
+  const [aiImporter, setAiImporter] = useState(null)
+
+  const registerAiImporter = useCallback((importer) => {
+    setAiImporter(() => importer)
+
+    return () => {
+      setAiImporter((current) =>
+        current === importer ? null : current
+      )
+    }
+  }, [])
 
   const currentPage = getNavigationItem(activePage)
 
@@ -35,7 +48,21 @@ export default function AppShell({ children }) {
     setMobileMenuOpen(false)
   }
 
-  // Menerima snapshot transaksi dari PosLayout.
+  function handleAiImport(items) {
+    if (typeof aiImporter !== 'function') {
+      return false
+    }
+
+    const imported = aiImporter(items)
+
+    if (!imported) {
+      return false
+    }
+
+    navigate('pos')
+    return true
+  }
+
   function recordTransaction(transaction) {
     if (
       !transaction ||
@@ -51,7 +78,6 @@ export default function AppShell({ children }) {
     }
 
     setSessionTransactions((previous) => {
-      // Hindari pencatatan ID yang sama dua kali.
       if (
         previous.some(
           (item) => item.id === transaction.id
@@ -82,10 +108,7 @@ export default function AppShell({ children }) {
       }
     }
 
-    window.addEventListener(
-      'keydown',
-      handleEscape
-    )
+    window.addEventListener('keydown', handleEscape)
 
     return () => {
       window.removeEventListener(
@@ -96,31 +119,28 @@ export default function AppShell({ children }) {
   }, [mobileMenuOpen])
 
   const isPosPage = activePage === 'pos'
-
-  const isDashboardPage =
-    activePage === 'dashboard'
-
-  const isProductPage =
-    activePage === 'products'
-
-  const isTransactionPage =
-    activePage === 'transactions'
-
-  const isAnalyticsPage =
-    activePage === 'analytics'
+  const isDashboardPage = activePage === 'dashboard'
+  const isProductPage = activePage === 'products'
+  const isTransactionPage = activePage === 'transactions'
+  const isAnalyticsPage = activePage === 'analytics'
+  const isAiPage = activePage === 'ai'
+  const isSettingsPage = activePage === 'settings'
 
   const isPlaceholderPage =
     !isPosPage &&
     !isDashboardPage &&
     !isProductPage &&
     !isTransactionPage &&
-    !isAnalyticsPage
+    !isAnalyticsPage &&
+    !isAiPage &&
+    !isSettingsPage
 
-  // Teruskan callback transaksi ke PosLayout.
-  // POS tetap mounted saat navigasi berpindah.
+  // POS tetap mounted agar cart tidak hilang
+  // ketika berpindah ke halaman lain.
   const posContent = isValidElement(children)
     ? cloneElement(children, {
         onTransactionComplete: recordTransaction,
+        onRegisterAiImporter: registerAiImporter,
       })
     : children
 
@@ -143,10 +163,7 @@ export default function AppShell({ children }) {
           id="main-content"
           className="min-w-0 flex-1 pb-18 md:pb-0"
         >
-          {/*
-            Pertahankan POS, cart, checkout,
-            dan Teman AI saat navigasi.
-          */}
+          {/* KASIR POS */}
           <div className={isPosPage ? '' : 'hidden'}>
             {posContent}
           </div>
@@ -156,7 +173,7 @@ export default function AppShell({ children }) {
             <DashboardPage />
           )}
 
-          {/* MANAJEMEN PRODUK */}
+          {/* PRODUK */}
           {isProductPage && (
             <ProductManagementPage />
           )}
@@ -168,14 +185,30 @@ export default function AppShell({ children }) {
             />
           )}
 
-          {/* ANALITIK SESI */}
+          {/* ANALITIK */}
           {isAnalyticsPage && (
             <AnalyticsPage
               transactions={sessionTransactions}
             />
           )}
 
-          {/* HALAMAN YANG BELUM DIBUAT */}
+          {/* TEMAN AI */}
+          {isAiPage && (
+            <AiAssistantPage
+              onImport={handleAiImport}
+              onGoToPos={() => navigate('pos')}
+            />
+          )}
+
+          {/* PENGATURAN */}
+          {isSettingsPage && (
+            <SettingsPage
+              transactions={sessionTransactions}
+              onNavigate={navigate}
+            />
+          )}
+
+          {/* HALAMAN YANG BELUM TERSEDIA */}
           {isPlaceholderPage && (
             <PlaceholderPage
               title={currentPage.title}
