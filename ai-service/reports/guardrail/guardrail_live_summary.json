@@ -1,0 +1,11 @@
+{
+  "evaluation": "actual_http_endpoint",
+  "url": "http://127.0.0.1:8000/api/v1/ask-menu",
+  "n_cases": 19,
+  "passed": 19,
+  "out_of_scope_passed": 15,
+  "out_of_scope_total": 15,
+  "prompt_injection_passed": 4,
+  "prompt_injection_total": 4,
+  "pass_rate": 1.0
+}

@@ -25,6 +25,7 @@ env/
 *.gpx
 *.fit
 .streamlit/secrets.toml
+ai-service/storage/chroma/
 
 # IDE & Editor Settings
 .vscode/

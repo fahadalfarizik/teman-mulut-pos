@@ -4,13 +4,24 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 from app.main import app
 from src.llm.client import LLMError
+from src.guardrail.validator import ContextGuardrail
 from src.recommendation.bundler import BundleResponse, BundleOut, BundleItem
 
 
 class BundleEndpointTests(unittest.TestCase):
     def setUp(self):
-        # Tidak memakai context manager: lifespan model tidak dijalankan.
+        # Endpoint kini memerlukan guardrail yang pada server asli dimuat
+        # dalam lifespan. Inisialisasi guardrail nyata saja untuk test ini;
+        # model intent dan RAG/embedding tidak perlu dimuat.
+        guardrail_patch = patch.dict(
+            "app.main.state",
+            {"guardrail": ContextGuardrail()},
+        )
+        guardrail_patch.start()
+        self.addCleanup(guardrail_patch.stop)
+
         self.client = TestClient(app)
+        self.addCleanup(self.client.close)
 
     @patch("app.main.recommend_bundles")
     def test_success(self, recommend):
