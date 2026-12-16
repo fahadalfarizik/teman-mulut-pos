@@ -1,5 +1,10 @@
 
-import { useEffect, useState } from 'react'
+import {
+  cloneElement,
+  isValidElement,
+  useEffect,
+  useState,
+} from 'react'
 
 import Sidebar from './Sidebar'
 import Topbar from './Topbar'
@@ -9,15 +14,8 @@ import { getNavigationItem } from './navigation'
 import PlaceholderPage from '../../pages/PlaceholderPage'
 import DashboardPage from '../../pages/DashboardPage'
 import ProductManagementPage from '../../pages/ProductManagementPage'
-
-const PRODUCT_PAGE_IDS = [
-  'products',
-  'product',
-  'produk',
-  'menu',
-  'catalog',
-  'catalogue',
-]
+import TransactionHistoryPage from '../../pages/TransactionHistoryPage'
+import AnalyticsPage from '../../pages/AnalyticsPage'
 
 export default function AppShell({ children }) {
   const [activePage, setActivePage] = useState('pos')
@@ -25,11 +23,54 @@ export default function AppShell({ children }) {
   const [mobileMenuOpen, setMobileMenuOpen] =
     useState(false)
 
+  // Riwayat transaksi sementara.
+  // Tidak menggunakan database atau localStorage.
+  const [sessionTransactions, setSessionTransactions] =
+    useState([])
+
   const currentPage = getNavigationItem(activePage)
 
   function navigate(pageId) {
     setActivePage(pageId)
     setMobileMenuOpen(false)
+  }
+
+  // Menerima snapshot transaksi dari PosLayout.
+  function recordTransaction(transaction) {
+    if (
+      !transaction ||
+      typeof transaction.id !== 'string' ||
+      !Array.isArray(transaction.items) ||
+      !Number.isSafeInteger(transaction.total) ||
+      transaction.total <= 0 ||
+      !['cash', 'qris'].includes(
+        transaction.payment?.method
+      )
+    ) {
+      return
+    }
+
+    setSessionTransactions((previous) => {
+      // Hindari pencatatan ID yang sama dua kali.
+      if (
+        previous.some(
+          (item) => item.id === transaction.id
+        )
+      ) {
+        return previous
+      }
+
+      return [
+        {
+          ...transaction,
+          payment: { ...transaction.payment },
+          items: transaction.items.map(
+            (item) => ({ ...item })
+          ),
+        },
+        ...previous,
+      ]
+    })
   }
 
   useEffect(() => {
@@ -41,7 +82,10 @@ export default function AppShell({ children }) {
       }
     }
 
-    window.addEventListener('keydown', handleEscape)
+    window.addEventListener(
+      'keydown',
+      handleEscape
+    )
 
     return () => {
       window.removeEventListener(
@@ -52,22 +96,33 @@ export default function AppShell({ children }) {
   }, [mobileMenuOpen])
 
   const isPosPage = activePage === 'pos'
-  const isDashboardPage = activePage === 'dashboard'
 
-  /*
-    Mengakomodasi nama ID halaman Produk yang umum.
-    Judul navigasi juga diperiksa agar halaman Produk
-    tetap dapat dikenali bila ID-nya berbeda.
-  */
+  const isDashboardPage =
+    activePage === 'dashboard'
+
   const isProductPage =
+    activePage === 'products'
+
+  const isTransactionPage =
+    activePage === 'transactions'
+
+  const isAnalyticsPage =
+    activePage === 'analytics'
+
+  const isPlaceholderPage =
     !isPosPage &&
     !isDashboardPage &&
-    (
-      PRODUCT_PAGE_IDS.includes(activePage) ||
-      /produk|katalog|menu/i.test(
-        currentPage?.title ?? ''
-      )
-    )
+    !isProductPage &&
+    !isTransactionPage &&
+    !isAnalyticsPage
+
+  // Teruskan callback transaksi ke PosLayout.
+  // POS tetap mounted saat navigasi berpindah.
+  const posContent = isValidElement(children)
+    ? cloneElement(children, {
+        onTransactionComplete: recordTransaction,
+      })
+    : children
 
   return (
     <div className="flex min-h-screen w-full bg-background text-text-primary">
@@ -89,32 +144,45 @@ export default function AppShell({ children }) {
           className="min-w-0 flex-1 pb-18 md:pb-0"
         >
           {/*
-            POS tetap mounted ketika pengguna
-            membuka Dashboard atau halaman Produk.
-            Cart dan state checkout tetap tersimpan
-            selama aplikasi belum direfresh.
+            Pertahankan POS, cart, checkout,
+            dan Teman AI saat navigasi.
           */}
           <div className={isPosPage ? '' : 'hidden'}>
-            {children}
+            {posContent}
           </div>
 
+          {/* DASHBOARD */}
           {isDashboardPage && (
             <DashboardPage />
           )}
 
+          {/* MANAJEMEN PRODUK */}
           {isProductPage && (
             <ProductManagementPage />
           )}
 
-          {!isPosPage &&
-            !isDashboardPage &&
-            !isProductPage && (
-              <PlaceholderPage
-                title={currentPage.title}
-                description={currentPage.description}
-                onBack={() => navigate('pos')}
-              />
-            )}
+          {/* RIWAYAT TRANSAKSI */}
+          {isTransactionPage && (
+            <TransactionHistoryPage
+              transactions={sessionTransactions}
+            />
+          )}
+
+          {/* ANALITIK SESI */}
+          {isAnalyticsPage && (
+            <AnalyticsPage
+              transactions={sessionTransactions}
+            />
+          )}
+
+          {/* HALAMAN YANG BELUM DIBUAT */}
+          {isPlaceholderPage && (
+            <PlaceholderPage
+              title={currentPage.title}
+              description={currentPage.description}
+              onBack={() => navigate('pos')}
+            />
+          )}
         </main>
 
         <MobileNavigation
