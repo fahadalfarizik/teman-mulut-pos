@@ -40,11 +40,11 @@ export default function TransactionSuccessPage({
   return (
     <section
       aria-label="Transaksi simulasi selesai"
-      className="min-h-full min-w-0 bg-[#F7F7F5] p-3 sm:p-5 lg:p-6"
+      className="min-h-full min-w-0 bg-background p-3 sm:p-5 lg:p-6"
     >
       <div className="mx-auto max-w-3xl space-y-5">
-        <div className="rounded-xl border border-[#DCE1E5] bg-white p-5 text-center sm:p-8">
-          <div className="mx-auto mb-4 flex size-20 items-center justify-center rounded-full bg-[#E8F5EC] text-[#216E46]">
+        <div className="rounded-xl border border-border bg-surface p-5 text-center sm:p-8">
+          <div className="mx-auto mb-4 flex size-20 items-center justify-center rounded-full bg-success-soft text-success">
             <CheckCircle2
               size={42}
               strokeWidth={1.7}
@@ -52,34 +52,35 @@ export default function TransactionSuccessPage({
             />
           </div>
 
-          <h2 className="text-2xl font-bold text-[#25282B]">
+          <h2 className="text-2xl font-bold text-text-primary">
             Simulasi Transaksi Selesai
           </h2>
 
-          <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-[#60666D]">
+          <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-text-secondary">
             Pesanan telah dikonfirmasi dalam aplikasi
             demo. Keranjang POS sudah dikosongkan.
             Transaksi ini belum tercatat di backend.
           </p>
 
-          <div className="mt-5 rounded-lg bg-[#F5E5E8] p-3">
-            <p className="text-xs font-semibold text-[#754536]">
-              DEMO — BUKAN BUKTI PEMBAYARAN RESMI
+          <div className="mt-5 rounded-lg bg-primary-soft p-3">
+            <p className="text-xs font-semibold text-primary">
+              DEMO - BUKAN BUKTI PEMBAYARAN RESMI
             </p>
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#DCE1E5] bg-white p-4 sm:p-6">
+        <div className="rounded-xl border border-border bg-surface p-4 sm:p-6">
           <div className="flex items-center gap-3">
-            <span className="flex size-11 items-center justify-center rounded-lg bg-[#F5E5E8] text-[#754536]">
+            <span className="flex size-11 items-center justify-center rounded-lg bg-primary-soft text-primary">
               <ReceiptText size={22} aria-hidden="true" />
             </span>
 
             <div>
-              <h3 className="text-lg font-bold text-[#25282B]">
+              <h3 className="text-lg font-bold text-text-primary">
                 Ringkasan transaksi
               </h3>
-              <p className="text-xs text-[#60666D]">
+
+              <p className="text-xs text-text-secondary">
                 Data sementara selama sesi ini
               </p>
             </div>
@@ -87,28 +88,31 @@ export default function TransactionSuccessPage({
 
           <dl className="mt-5 space-y-3 text-sm">
             <div className="flex flex-wrap justify-between gap-2">
-              <dt className="text-[#60666D]">
+              <dt className="text-text-secondary">
                 ID demo
               </dt>
-              <dd className="break-all font-semibold text-[#25282B]">
+
+              <dd className="break-all font-semibold text-text-primary">
                 {id}
               </dd>
             </div>
 
             <div className="flex flex-wrap justify-between gap-2">
-              <dt className="text-[#60666D]">
+              <dt className="text-text-secondary">
                 Waktu konfirmasi
               </dt>
-              <dd className="font-medium text-[#25282B]">
+
+              <dd className="font-medium text-text-primary">
                 {formattedDate}
               </dd>
             </div>
 
             <div className="flex flex-wrap justify-between gap-2">
-              <dt className="text-[#60666D]">
+              <dt className="text-text-secondary">
                 Metode
               </dt>
-              <dd className="flex items-center gap-2 font-medium text-[#25282B]">
+
+              <dd className="flex items-center gap-2 font-medium text-text-primary">
                 {isCash ? (
                   <Banknote size={17} aria-hidden="true" />
                 ) : (
@@ -120,37 +124,39 @@ export default function TransactionSuccessPage({
             </div>
 
             <div className="flex flex-wrap justify-between gap-2">
-              <dt className="text-[#60666D]">
+              <dt className="text-text-secondary">
                 Jumlah item
               </dt>
-              <dd className="font-medium text-[#25282B]">
+
+              <dd className="font-medium text-text-primary">
                 {totalItems}
               </dd>
             </div>
           </dl>
 
-          <div className="mt-5 border-t border-[#DCE1E5] pt-4">
-            <h4 className="mb-3 text-sm font-bold text-[#25282B]">
+          <div className="mt-5 border-t border-border pt-4">
+            <h4 className="mb-3 text-sm font-bold text-text-primary">
               Detail pesanan
             </h4>
 
-            <ul className="divide-y divide-[#DCE1E5]">
+            <ul className="divide-y divide-border">
               {items.map((item) => (
                 <li
                   key={item.id}
                   className="flex flex-wrap items-start justify-between gap-3 py-3 text-sm"
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="font-semibold text-[#25282B]">
+                    <p className="font-semibold text-text-primary">
                       {item.name}
                     </p>
-                    <p className="mt-1 text-xs text-[#60666D]">
+
+                    <p className="mt-1 text-xs text-text-secondary">
                       {item.variant} · {item.qty} ×{' '}
                       {formatRupiah(item.price)}
                     </p>
                   </div>
 
-                  <span className="font-semibold text-[#754536]">
+                  <span className="font-semibold text-text-primary">
                     {formatRupiah(item.price * item.qty)}
                   </span>
                 </li>
@@ -159,23 +165,24 @@ export default function TransactionSuccessPage({
           </div>
 
           {note && (
-            <div className="mt-4 border-t border-[#DCE1E5] pt-4">
-              <h4 className="text-sm font-semibold text-[#25282B]">
+            <div className="mt-4 border-t border-border pt-4">
+              <h4 className="text-sm font-semibold text-text-primary">
                 Catatan pesanan
               </h4>
 
-              <p className="mt-2 whitespace-pre-wrap break-words text-sm text-[#60666D]">
+              <p className="mt-2 whitespace-pre-wrap break-words text-sm text-text-secondary">
                 {note}
               </p>
             </div>
           )}
 
-          <div className="mt-5 space-y-3 border-t border-[#DCE1E5] pt-5">
+          <div className="mt-5 space-y-3 border-t border-border pt-5">
             <div className="flex justify-between gap-3">
-              <span className="font-bold text-[#25282B]">
+              <span className="font-bold text-text-primary">
                 Total tagihan
               </span>
-              <span className="text-xl font-bold text-[#754536]">
+
+              <span className="text-xl font-bold text-text-primary">
                 {formatRupiah(total)}
               </span>
             </div>
@@ -183,19 +190,21 @@ export default function TransactionSuccessPage({
             {isCash && (
               <>
                 <div className="flex justify-between gap-3 text-sm">
-                  <span className="text-[#60666D]">
+                  <span className="text-text-secondary">
                     Uang diterima
                   </span>
-                  <span className="text-[#25282B]">
+
+                  <span className="text-text-primary">
                     {formatRupiah(payment.cashReceived)}
                   </span>
                 </div>
 
                 <div className="flex justify-between gap-3 text-sm">
-                  <span className="text-[#60666D]">
+                  <span className="text-text-secondary">
                     Kembalian
                   </span>
-                  <span className="font-semibold text-[#216E46]">
+
+                  <span className="font-semibold text-success">
                     {formatRupiah(payment.change)}
                   </span>
                 </div>
@@ -207,7 +216,7 @@ export default function TransactionSuccessPage({
         <button
           type="button"
           onClick={onNewSale}
-          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#754536] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#5A2F21] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#754536]"
+          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-on-primary transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <ShoppingCart size={19} aria-hidden="true" />
           Mulai Transaksi Baru

@@ -22,7 +22,8 @@ export default function PosLayout({ onTransactionComplete }) {
   // 1. STATE POS
   const [cart, setCart] = useState([])
   const [searchQuery, setSearchQuery] = useState('')
-  const [selectedCategory, setSelectedCategory] = useState('Semua')
+  const [selectedCategory, setSelectedCategory] =
+    useState('Semua')
   const [isAiModalOpen, setIsAiModalOpen] = useState(false)
   const [isCartOpen, setIsCartOpen] = useState(false)
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false)
@@ -80,7 +81,7 @@ export default function PosLayout({ onTransactionComplete }) {
     0
   )
 
-  // 4. PENCARIAN DAN FILTER
+  // 4. FILTER PRODUK
   const filteredProducts = PRODUCTS.filter((product) => {
     const query = searchQuery.trim().toLowerCase()
 
@@ -171,7 +172,7 @@ export default function PosLayout({ onTransactionComplete }) {
     setIsCheckoutOpen(false)
   }
 
-  // 7. KONFIRMASI TRANSAKSI
+  // 7. KONFIRMASI TRANSAKSI SIMULASI
   const completeTransaction = (payment) => {
     if (cart.length === 0 || totalBayar <= 0) {
       return
@@ -195,7 +196,6 @@ export default function PosLayout({ onTransactionComplete }) {
       return
     }
 
-    // Snapshot dibuat hanya setelah konfirmasi valid.
     const confirmedAt = new Date()
 
     const transaction = {
@@ -216,23 +216,20 @@ export default function PosLayout({ onTransactionComplete }) {
       payment: { ...payment },
     }
 
-    // Simpan snapshot untuk halaman sukses.
     setCompletedTransaction(transaction)
 
-    // Kirim snapshot yang sama ke AppShell untuk riwayat sesi.
+    // Riwayat sesi tetap dicatat di AppShell.
     if (typeof onTransactionComplete === 'function') {
       onTransactionComplete(transaction)
     }
 
-    // Reset hanya state transaksi POS.
-    // Riwayat pada AppShell tidak ikut dihapus.
     setCart([])
     setOrderNote('')
     setIsCheckoutOpen(false)
     setIsCartOpen(false)
   }
 
-  // 8. MULAI TRANSAKSI BARU
+  // 8. TRANSAKSI BARU
   const startNewTransaction = () => {
     setCompletedTransaction(null)
     setCart([])
@@ -244,7 +241,7 @@ export default function PosLayout({ onTransactionComplete }) {
     setIsAiModalOpen(false)
   }
 
-  // 9. SINKRONISASI DIALOG KERANJANG
+  // 9. DIALOG KERANJANG
   useEffect(() => {
     const dialog = cartDialogRef.current
 
@@ -309,7 +306,7 @@ export default function PosLayout({ onTransactionComplete }) {
 
   // 14. HALAMAN POS
   return (
-    <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-[#F7F7F5]">
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-background">
       <div className="grid min-h-0 min-w-0 flex-1 grid-cols-1 gap-4 p-3 sm:p-5 xl:grid-cols-[minmax(0,1fr)_340px] 2xl:grid-cols-[minmax(0,1fr)_380px]">
         {/* KATALOG PRODUK */}
         <section
@@ -318,11 +315,11 @@ export default function PosLayout({ onTransactionComplete }) {
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-xl font-bold text-[#25282B]">
+              <h2 className="text-xl font-bold text-text-primary">
                 Katalog Produk
               </h2>
 
-              <p className="mt-1 text-sm text-[#60666D]">
+              <p className="mt-1 text-sm text-text-secondary">
                 Pilih menu untuk membuat pesanan.
               </p>
             </div>
@@ -330,14 +327,17 @@ export default function PosLayout({ onTransactionComplete }) {
             <button
               type="button"
               onClick={openAiModal}
-              className="flex min-h-11 items-center gap-2 rounded-lg bg-[#F5E5E8] px-4 py-2 text-sm font-semibold text-[#754536] transition hover:bg-[#EED8DD] xl:hidden"
+              className="flex min-h-11 items-center gap-2 rounded-lg bg-primary-soft px-4 py-2 text-sm font-semibold text-primary transition hover:bg-background xl:hidden"
             >
-              <Sparkles size={18} aria-hidden="true" />
+              <Sparkles
+                size={18}
+                aria-hidden="true"
+              />
               Teman AI
             </button>
           </div>
 
-          {/* FILTER */}
+          {/* PENCARIAN DAN FILTER */}
           <ProductSearch
             searchQuery={searchQuery}
             setSearchQuery={setSearchQuery}
@@ -348,12 +348,12 @@ export default function PosLayout({ onTransactionComplete }) {
           <div className="flex items-center justify-between gap-2">
             <p
               aria-live="polite"
-              className="text-xs font-medium text-[#60666D]"
+              className="text-xs font-medium text-text-secondary"
             >
               {filteredProducts.length} produk ditemukan
             </p>
 
-            <span className="text-xs text-[#60666D]">
+            <span className="text-xs text-text-secondary">
               Katalog menu
             </span>
           </div>
@@ -370,23 +370,26 @@ export default function PosLayout({ onTransactionComplete }) {
               ))}
             </div>
           ) : (
-            <div className="flex min-h-64 flex-col items-center justify-center rounded-xl border border-[#DCE1E5] bg-white p-6 text-center">
-              <div className="mb-4 flex size-16 items-center justify-center rounded-full bg-[#F5E5E8] text-[#754536]">
-                <SearchX size={30} aria-hidden="true" />
+            <div className="flex min-h-64 flex-col items-center justify-center rounded-xl border border-border bg-surface p-6 text-center">
+              <div className="mb-4 flex size-16 items-center justify-center rounded-full bg-primary-soft text-primary">
+                <SearchX
+                  size={30}
+                  aria-hidden="true"
+                />
               </div>
 
-              <h3 className="font-bold text-[#25282B]">
+              <h3 className="font-bold text-text-primary">
                 Produk tidak ditemukan
               </h3>
 
-              <p className="mt-2 text-sm text-[#60666D]">
+              <p className="mt-2 text-sm text-text-secondary">
                 Coba kata kunci atau kategori lainnya.
               </p>
 
               <button
                 type="button"
                 onClick={resetFilters}
-                className="mt-4 min-h-11 rounded-lg bg-[#754536] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#5A2F21]"
+                className="mt-4 min-h-11 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-hover"
               >
                 Reset pencarian
               </button>
@@ -401,12 +404,12 @@ export default function PosLayout({ onTransactionComplete }) {
           </div>
         </div>
 
-        {/* KERANJANG MOBILE / TABLET */}
-        <div className="sticky bottom-0 z-10 min-w-0 self-end rounded-xl border border-[#DCE1E5] bg-white p-3 shadow-lg xl:hidden">
+        {/* KERANJANG MOBILE DAN TABLET */}
+        <div className="sticky bottom-0 z-10 min-w-0 self-end rounded-xl border border-border bg-surface p-3 shadow-lg xl:hidden">
           <button
             type="button"
             onClick={() => setIsCartOpen(true)}
-            className="flex min-h-12 w-full items-center justify-between gap-3 rounded-lg bg-[#754536] px-3 py-3 text-white sm:px-4"
+            className="flex min-h-12 w-full items-center justify-between gap-3 rounded-lg bg-primary px-3 py-3 text-on-primary sm:px-4"
           >
             <div className="flex min-w-0 items-center gap-2">
               <ShoppingCart
@@ -419,7 +422,8 @@ export default function PosLayout({ onTransactionComplete }) {
                 <p className="text-sm font-semibold">
                   Lihat keranjang
                 </p>
-                <p className="text-xs text-white/80">
+
+                <p className="text-xs text-on-primary/80">
                   {totalItems} item
                 </p>
               </div>
@@ -429,13 +433,17 @@ export default function PosLayout({ onTransactionComplete }) {
               <span className="text-sm font-bold tabular-nums">
                 {formatRupiah(totalBayar)}
               </span>
-              <ArrowRight size={17} aria-hidden="true" />
+
+              <ArrowRight
+                size={17}
+                aria-hidden="true"
+              />
             </div>
           </button>
         </div>
       </div>
 
-      {/* DIALOG KERANJANG */}
+      {/* DIALOG KERANJANG MOBILE DAN TABLET */}
       <dialog
         ref={cartDialogRef}
         aria-label="Keranjang pesanan"

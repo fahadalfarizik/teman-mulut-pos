@@ -76,16 +76,16 @@ export default function PaymentMethodPanel({
   return (
     <section
       aria-labelledby="payment-method-title"
-      className="mt-6 border-t border-[#DCE1E5] pt-5"
+      className="mt-6 border-t border-border pt-5"
     >
       <h4
         id="payment-method-title"
-        className="text-sm font-bold text-[#25282B]"
+        className="text-sm font-bold text-text-primary"
       >
         Metode pembayaran
       </h4>
 
-      <p className="mt-1 text-xs leading-relaxed text-[#60666D]">
+      <p className="mt-1 text-xs leading-relaxed text-text-secondary">
         Pilih metode dan lengkapi validasi pembayaran.
       </p>
 
@@ -98,10 +98,10 @@ export default function PaymentMethodPanel({
           type="button"
           aria-pressed={method === 'cash'}
           onClick={() => selectMethod('cash')}
-          className={`flex min-h-20 flex-col items-center justify-center gap-2 rounded-lg border p-3 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#754536] ${
+          className={`flex min-h-20 flex-col items-center justify-center gap-2 rounded-lg border p-3 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
             method === 'cash'
-              ? 'border-[#754536] bg-[#F5E5E8] text-[#754536]'
-              : 'border-[#DCE1E5] bg-white text-[#60666D] hover:border-[#754536]'
+              ? 'border-primary bg-primary-soft text-primary'
+              : 'border-border bg-surface text-text-secondary hover:border-primary'
           }`}
         >
           <Banknote size={24} aria-hidden="true" />
@@ -112,10 +112,10 @@ export default function PaymentMethodPanel({
           type="button"
           aria-pressed={method === 'qris'}
           onClick={() => selectMethod('qris')}
-          className={`flex min-h-20 flex-col items-center justify-center gap-2 rounded-lg border p-3 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#754536] ${
+          className={`flex min-h-20 flex-col items-center justify-center gap-2 rounded-lg border p-3 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
             method === 'qris'
-              ? 'border-[#754536] bg-[#F5E5E8] text-[#754536]'
-              : 'border-[#DCE1E5] bg-white text-[#60666D] hover:border-[#754536]'
+              ? 'border-primary bg-primary-soft text-primary'
+              : 'border-border bg-surface text-text-secondary hover:border-primary'
           }`}
         >
           <QrCode size={24} aria-hidden="true" />
@@ -128,13 +128,13 @@ export default function PaymentMethodPanel({
           <div>
             <label
               htmlFor="cash-received"
-              className="block text-sm font-semibold text-[#25282B]"
+              className="block text-sm font-semibold text-text-primary"
             >
               Uang diterima
             </label>
 
             <div className="relative mt-2">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#60666D]">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-text-secondary">
                 Rp
               </span>
 
@@ -148,31 +148,31 @@ export default function PaymentMethodPanel({
                 placeholder="Contoh: 100000"
                 aria-invalid={cashInput !== '' && !cashValid}
                 aria-describedby="cash-help cash-validation"
-                className="min-h-12 w-full rounded-lg border border-[#DCE1E5] bg-white py-3 pl-10 pr-3 text-sm text-[#25282B] outline-none focus:border-[#754536] focus:ring-2 focus:ring-[#F5E5E8]"
+                className="min-h-12 w-full rounded-lg border border-border bg-surface py-3 pl-10 pr-3 text-sm text-text-primary outline-none focus:border-primary focus:ring-2 focus:ring-primary-soft"
               />
             </div>
 
             <p
               id="cash-help"
-              className="mt-2 text-xs text-[#60666D]"
+              className="mt-2 text-xs text-text-secondary"
             >
               Masukkan nominal rupiah tanpa titik.
             </p>
           </div>
 
-          <div className="flex flex-wrap justify-between gap-2 rounded-lg bg-[#F7F7F5] p-3">
-            <span className="text-sm text-[#60666D]">
+          <div className="flex flex-wrap justify-between gap-2 rounded-lg bg-background p-3">
+            <span className="text-sm text-text-secondary">
               Kembalian
             </span>
 
-            <span className="text-base font-bold tabular-nums text-[#754536]">
+            <span className="text-base font-bold tabular-nums text-text-primary">
               {formatRupiah(changeAmount)}
             </span>
           </div>
 
           <div id="cash-validation" aria-live="polite">
             {cashInput === '' ? (
-              <p className="flex items-start gap-2 text-xs text-[#60666D]">
+              <p className="flex items-start gap-2 text-xs text-text-secondary">
                 <AlertCircle
                   size={16}
                   className="shrink-0"
@@ -181,7 +181,7 @@ export default function PaymentMethodPanel({
                 Masukkan uang yang diterima.
               </p>
             ) : cashValid ? (
-              <p className="flex items-start gap-2 text-xs font-medium text-[#216E46]">
+              <p className="flex items-start gap-2 text-xs font-medium text-success">
                 <CheckCircle2
                   size={16}
                   className="shrink-0"
@@ -190,7 +190,7 @@ export default function PaymentMethodPanel({
                 Nominal tunai mencukupi.
               </p>
             ) : (
-              <p className="flex items-start gap-2 text-xs font-medium text-[#B42318]">
+              <p className="flex items-start gap-2 text-xs font-medium text-danger">
                 <AlertCircle
                   size={16}
                   className="shrink-0"
@@ -203,27 +203,27 @@ export default function PaymentMethodPanel({
         </div>
       ) : (
         <div className="mt-5 space-y-4">
-          <div className="rounded-lg border border-[#DCE1E5] bg-[#F7F7F5] p-4">
+          <div className="rounded-lg border border-border bg-background p-4">
             <div className="flex items-start gap-3">
               <QrCode
                 size={23}
-                className="shrink-0 text-[#754536]"
+                className="shrink-0 text-primary"
                 aria-hidden="true"
               />
 
               <div className="space-y-2">
-                <p className="text-sm font-semibold text-[#25282B]">
+                <p className="text-sm font-semibold text-text-primary">
                   Pembayaran QRIS manual
                 </p>
 
-                <p className="text-xs leading-relaxed text-[#60666D]">
+                <p className="text-xs leading-relaxed text-text-secondary">
                   Pelanggan membayar menggunakan QRIS
                   resmi milik usaha. Kasir wajib
                   memeriksa bukti atau notifikasi
                   pembayaran dari sumber resmi usaha.
                 </p>
 
-                <p className="text-xs font-medium text-[#754536]">
+                <p className="text-xs font-medium text-primary">
                   Aplikasi ini tidak melakukan verifikasi
                   pembayaran secara otomatis.
                 </p>
@@ -231,15 +231,15 @@ export default function PaymentMethodPanel({
             </div>
           </div>
 
-          <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-[#DCE1E5] p-3">
+          <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-border p-3">
             <input
               type="checkbox"
               checked={qrisVerified}
               onChange={handleQrisVerification}
-              className="mt-1 size-4 shrink-0 accent-[#754536]"
+              className="mt-1 size-4 shrink-0 accent-primary"
             />
 
-            <span className="text-sm leading-relaxed text-[#25282B]">
+            <span className="text-sm leading-relaxed text-text-primary">
               Saya sudah memeriksa pembayaran QRIS
               sebesar {formatRupiah(total)} melalui
               sumber resmi usaha.
@@ -250,8 +250,8 @@ export default function PaymentMethodPanel({
             aria-live="polite"
             className={`flex items-start gap-2 text-xs ${
               qrisVerified
-                ? 'font-medium text-[#216E46]'
-                : 'text-[#60666D]'
+                ? 'font-medium text-success'
+                : 'text-text-secondary'
             }`}
           >
             {qrisVerified ? (
@@ -276,10 +276,10 @@ export default function PaymentMethodPanel({
       )}
 
       <div
-        className="mt-5 rounded-lg bg-[#F5E5E8] p-4"
+        className="mt-5 rounded-lg bg-primary-soft p-4"
         aria-live="polite"
       >
-        <p className="flex items-start gap-2 text-xs leading-relaxed text-[#754536]">
+        <p className="flex items-start gap-2 text-xs leading-relaxed text-primary">
           {isValid ? (
             <CheckCircle2
               size={18}
@@ -307,17 +307,17 @@ export default function PaymentMethodPanel({
           type="button"
           disabled={!isValid}
           onClick={() => setConfirming(true)}
-          className="mt-4 flex min-h-12 w-full items-center justify-center rounded-lg bg-[#754536] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#5A2F21] disabled:cursor-not-allowed disabled:opacity-50"
+          className="mt-4 flex min-h-12 w-full items-center justify-center rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-on-primary transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
         >
           Tinjau Konfirmasi
         </button>
       ) : (
-        <div className="mt-4 space-y-3 rounded-lg border border-[#754536] p-4">
-          <h5 className="text-sm font-bold text-[#25282B]">
+        <div className="mt-4 space-y-3 rounded-lg border border-primary p-4">
+          <h5 className="text-sm font-bold text-text-primary">
             Konfirmasi transaksi simulasi
           </h5>
 
-          <p className="text-xs leading-relaxed text-[#60666D]">
+          <p className="text-xs leading-relaxed text-text-secondary">
             Pastikan pembayaran telah diperiksa.
             Setelah dikonfirmasi, keranjang akan
             dikosongkan dan ringkasan transaksi
@@ -325,10 +325,11 @@ export default function PaymentMethodPanel({
           </p>
 
           <div className="flex justify-between gap-3 text-sm">
-            <span className="text-[#60666D]">
+            <span className="text-text-secondary">
               Metode
             </span>
-            <span className="font-semibold text-[#25282B]">
+
+            <span className="font-semibold text-text-primary">
               {method === 'cash'
                 ? 'Tunai'
                 : 'QRIS Manual'}
@@ -336,10 +337,11 @@ export default function PaymentMethodPanel({
           </div>
 
           <div className="flex justify-between gap-3 text-sm">
-            <span className="text-[#60666D]">
+            <span className="text-text-secondary">
               Total
             </span>
-            <span className="font-bold text-[#754536]">
+
+            <span className="font-bold text-text-primary">
               {formatRupiah(total)}
             </span>
           </div>
@@ -348,7 +350,7 @@ export default function PaymentMethodPanel({
             type="button"
             disabled={!isValid}
             onClick={handleComplete}
-            className="min-h-12 w-full rounded-lg bg-[#754536] px-4 py-3 text-sm font-semibold text-white hover:bg-[#5A2F21] disabled:cursor-not-allowed disabled:opacity-50"
+            className="min-h-12 w-full rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-on-primary transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
           >
             Konfirmasi Transaksi Simulasi
           </button>
@@ -356,7 +358,7 @@ export default function PaymentMethodPanel({
           <button
             type="button"
             onClick={() => setConfirming(false)}
-            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-[#DCE1E5] bg-white px-4 py-2 text-sm font-semibold text-[#754536] hover:bg-[#F5E5E8]"
+            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-semibold text-primary hover:bg-primary-soft"
           >
             <ArrowLeft size={17} aria-hidden="true" />
             Batalkan Konfirmasi
@@ -364,7 +366,7 @@ export default function PaymentMethodPanel({
         </div>
       )}
 
-      <p className="mt-3 text-center text-xs text-[#60666D]">
+      <p className="mt-3 text-center text-xs text-text-secondary">
         Mode demo: tidak memproses pembayaran nyata.
       </p>
     </section>
