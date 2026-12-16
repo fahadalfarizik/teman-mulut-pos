@@ -1,429 +1,584 @@
 # Asisten AI untuk POS Teman Mulut (Gen AI)
 
-Folder `ai-service` berisi bagian **Gen AI** dari proyek capstone Asah 2026 untuk UMKM **Teman Mulut** (F&B, Parakanmuncang, Sumedang). Tim: **A26-CS124**.
+Bagian `ai-service` dari proyek capstone Asah 2026 — **Tim A26-CS124**, untuk UMKM **Teman Mulut** (F&B, Parakanmuncang, Sumedang).
 
-Bagian lain dari aplikasi (halaman POS, dasbor, database) berada di folder `frontend`, `backend`, dan `dashboard` pada repositori yang sama.
+Repositori monorepo ini juga berisi `frontend/`, `backend/`, dan `dashboard/` yang dikembangkan bersama tim Full-stack dan Data Science.
 
-> **Status:** model klasifikasi intent sudah dilatih dan dievaluasi. Fitur generatif (ekstraksi pesanan, rekomendasi bundling, RAG) masih dalam pengerjaan. Angka di dokumen ini berasal dari dataset awal 150 baris dan akan diperbarui saat data tambahan masuk.
-
----
+> **Status saat ini:** model klasifikasi intent sudah dilatih, dievaluasi dengan dataset final 569 data, dan disimpan sebagai pipeline. Mock API FastAPI sudah tersedia. Integrasi model asli dengan API, fitur generatif, structured prompt, RAG, model sentimen, guardrail final, deployment, dan integrasi WhatsApp masih dalam pengembangan. Angka performa di bawah adalah hasil model intent, bukan hasil Mock API maupun fitur generatif.
 
 ## 1. Masalah yang Diselesaikan
 
 ### Tentang UMKM
 
-Teman Mulut menjual hidangan penutup dan camilan (Mochi, Dimsum, Pangsit Ayam, Tiramisu Classic) kepada pelajar, mahasiswa, dan warga sekitar. Pesanan datang dari gerai offline, WhatsApp, GrabFood, Instagram, dan TikTok.
+Teman Mulut menjual hidangan penutup dan camilan (Mochi, Dimsum, Pangsit Ayam, dan Tiramisu Classic) kepada pelajar, mahasiswa, serta warga sekitar. Pesanan datang dari gerai offline, WhatsApp, GrabFood, Instagram, dan TikTok.
 
 ### Pengguna sasaran
 
-- **Kasir:** mencatat semua pesanan dan menghitung total pembayaran.
-- **Pemilik usaha (Abdul Azis):** memantau penjualan dan menerima keluhan.
+- **Kasir:** mencatat pesanan dan menghitung total pembayaran.
+- **Pemilik usaha:** memantau penjualan dan menerima keluhan pelanggan.
 
-### Bagaimana masalah ditangani sebelum ada solusi
+### Proses sebelum adanya solusi
 
-1. Pesanan offline dicatat kasir di nota kertas dan dihitung dengan kalkulator.
-2. Pesanan online dibaca dari layar HP, lalu **disalin ulang** ke nota kertas agar menyatu dengan penjualan offline.
-3. Setiap malam seluruh nota dihitung ulang dengan kalkulator untuk mencocokkan kas dan merekap penjualan.
+1. Pesanan offline ditulis pada nota kertas dan dihitung dengan kalkulator.
+2. Pesanan online dibaca dari layar HP, kemudian disalin ulang ke nota kertas agar tergabung dengan penjualan offline.
+3. Setiap malam, seluruh nota dihitung ulang untuk mencocokkan kas dan merekap penjualan.
 
-### Masalah yang muncul
+### Permasalahan
 
-- Kasir kewalahan saat gerai ramai karena harus melayani pelanggan sambil menyalin pesanan online.
-- Kesalahan menyalin kuantitas dan salah menjumlahkan total, yang berujung komplain pelanggan dan selisih kas.
-- Pelayanan lambat, sehingga pelanggan dan driver ojek online menunggu.
-- Pemilik tidak bisa melihat penjualan per kanal secara real-time.
+- Kasir kewalahan saat gerai ramai karena harus melayani pelanggan sambil menyalin pesanan dari kanal online.
+- Kesalahan penyalinan menu atau kuantitas dan kesalahan penjumlahan dapat menyebabkan keluhan pelanggan serta selisih kas.
+- Pelayanan lambat sehingga pelanggan dan driver ojek online menunggu.
+- Pemilik belum bisa memantau penjualan per kanal secara real-time.
 
-Sumber: wawancara dengan pemilik usaha pada 25 Oktober 2026.
+Sumber masalah: wawancara dengan pemilik usaha pada 25 Oktober 2026, sebagaimana didokumentasikan dalam rancangan proyek tim.
 
-### Peran model AI di proyek ini
+### Peran model AI
 
-Model AI membantu kasir mengurangi pekerjaan menyalin dan memilah pesan dari pelanggan, sedangkan **harga dan total selalu dihitung oleh kode**, bukan oleh AI. Kasir tetap pengambil keputusan akhir: hasil AI berupa saran atau draf yang dikonfirmasi manusia.
-
----
+Model klasifikasi intent mengelompokkan maksud pesan pelanggan untuk membantu menentukan alur penanganan. Fitur generatif dirancang untuk mempercepat penyusunan draf pesanan. Kasir tetap menjadi pengambil keputusan akhir: item, kuantitas, dan harga harus divalidasi; total dihitung oleh kode dari katalog resmi, bukan oleh LLM. Model sentimen tambahan direncanakan untuk melengkapi analisis ulasan pelanggan.
 
 ## 2. Ringkasan Solusi
 
-### Model utama (dilatih sendiri)
+### Model utama: klasifikasi intent
 
-**Klasifikasi intent**: membaca satu pesan teks dan menentukan maksudnya.
-
-| Intent | Arti | Diarahkan ke |
+| Intent | Arti | Tujuan routing yang direncanakan |
 |---|---|---|
-| `tanya_produk` | Pertanyaan soal menu, harga, isi, penyimpanan | Tanya jawab menu (RAG) |
-| `pemesanan` | Pelanggan memesan menu | Ekstraksi pesanan |
-| `rekomendasi_paket` | Meminta saran menu atau paket sesuai bujet | Rekomendasi bundling |
-| `keluhan` | Komplain soal pesanan atau layanan | Diteruskan ke pemilik |
-| `lainnya` | Di luar konteks usaha | Penolakan sopan |
+| `pemesanan` | Pelanggan memesan menu | Ekstraksi pesanan dan draf POS |
+| `tanya_produk` | Pertanyaan menu, harga, isi, penyimpanan, atau operasional | Tanya jawab berbasis RAG |
+| `rekomendasi_paket` | Permintaan rekomendasi menu atau paket sesuai bujet | Rekomendasi bundling |
+| `keluhan` | Keluhan tentang pesanan atau layanan | Penerusan keluhan ke pemilik |
+| `lainnya` | Pesan lain, termasuk di luar konteks usaha | Penanganan sesuai konteks atau penolakan sopan |
 
-### Fitur pendukung dan status
+Routing di atas adalah rancangan sistem. Model klasifikasi sudah tersedia tetapi routing end-to-end belum diimplementasikan.
 
-| Fitur | Endpoint | Status |
+### Status fitur
+
+| Fitur | Endpoint / komponen | Status |
 |---|---|---|
-| Klasifikasi intent (model dilatih sendiri) | `POST /api/v1/predict-intent` | Model dan layanan prediksi selesai. Integrasi ke API sedang dikerjakan. |
-| Ekstraksi pesanan dari teks WhatsApp | `POST /api/v1/extract-order` | Belum dimulai |
-| Rekomendasi paket sesuai bujet | `POST /api/v1/recommend-bundle` | Belum dimulai |
-| Tanya jawab menu dan harga (RAG) | `POST /api/v1/ask-menu` | Belum dimulai |
-| Penolakan sopan di luar konteks | bagian dari `ask-menu` | Belum dimulai |
+| Klasifikasi intent | `src/intent/service.py`, `POST /api/v1/predict-intent` | Model dan layanan prediksi tersedia; endpoint masih memakai mock |
+| Ekstraksi pesanan | `POST /api/v1/extract-order` | Mock tersedia; integrasi API generatif belum selesai |
+| Rekomendasi paket | `POST /api/v1/recommend-bundle` | Mock tersedia; validasi katalog dan bujet belum selesai |
+| Tanya jawab menu (RAG) | `POST /api/v1/ask-menu` | Mock tersedia; embedding, vector database, retrieval, dan generation belum diimplementasikan |
+| Guardrail | Bagian dari layanan/routing chatbot | Penolakan berbasis kata kunci terbatas pada mock; pengujian final belum dilakukan |
+| Structured prompt | Modul generatif | Direncanakan |
+| Klasifikasi sentimen | Model tambahan, untuk aplikasi/dasbor | Direncanakan; minimal kelas positif dan negatif |
+| Serving online | FastAPI + integrasi backend | Mock lokal tersedia; model asli dan deployment belum terverifikasi |
+| Integrasi WhatsApp | WhatsApp Cloud API | Direncanakan |
 
-### Alur sistem
+### Alur sistem yang direncanakan
 
-1. Pesan pelanggan masuk lewat WhatsApp (nomor uji WhatsApp Cloud API).
-2. Pesan diteruskan ke API AI (FastAPI).
-3. Model intent memberi label, lalu pesan diarahkan ke fitur yang sesuai.
-4. Pesanan hasil ekstraksi masuk ke POS dengan status **menunggu konfirmasi kasir**.
-5. Kasir mengecek, mengoreksi bila perlu, lalu mengonfirmasi. Total dihitung back-end dari katalog menu.
-
-### Prinsip rancangan
-
-- Total harga dan kepatuhan bujet divalidasi oleh kode.
-- Menu yang tidak dikenal ditandai (`needs_review`), tidak ditebak.
-- Jika layanan AI gagal atau kuota habis, API mengembalikan pesan yang jelas dan kasir tetap bisa input manual.
-- Jika keyakinan model di bawah ambang, API mengembalikan `LOW_CONFIDENCE` dan kasir diminta memeriksa manual.
-
----
+1. Pesan pelanggan masuk melalui WhatsApp atau aplikasi POS.
+2. Backend mengirim teks ke AI Service.
+3. Model intent mengklasifikasikan pesan; input dan confidence diperiksa.
+4. Routing mengarahkan pesan ke fitur ekstraksi pesanan, RAG, rekomendasi, keluhan, atau penolakan sopan.
+5. Draf pesanan diverifikasi oleh kasir sebelum disimpan ke POS. Backend menghitung harga dari katalog resmi.
+6. Model sentimen, secara terpisah dari classifier intent, membantu mengolah ulasan pelanggan untuk dasbor.
 
 ## 3. Struktur Folder
 
-```
+```text
 ai-service/
+├── app/
+│   ├── __init__.py
+│   └── main.py                         # Mock API FastAPI
 ├── data/
-│   ├── raw/                  # train.csv, val.csv, test.csv (dari tim Data Science)
-│   └── normalization.csv     # kamus normalisasi (dibuat tim Gen AI)
+│   ├── raw/
+│   │   ├── train.csv
+│   │   ├── val.csv
+│   │   ├── test.csv
+│   │   └── batch1_dibuang.csv           # Data yang dikecualikan
+│   └── normalization.csv               # Kamus normalisasi
 ├── src/
 │   ├── preprocessing/
-│   │   └── text.py           # normalisasi teks
-│   ├── intent/
-│   │   ├── common.py         # langkah preprocessing di dalam pipeline model
-│   │   ├── train.py          # perbandingan model + penilaian akhir di test set
-│   │   ├── evaluate.py       # F1 per intent, confusion matrix, analisis salah, ambang
-│   │   └── service.py        # memuat model dan menghasilkan prediksi
-│   └── api/                  # aplikasi FastAPI
+│   │   └── text.py
+│   └── intent/
+│       ├── common.py
+│       ├── train.py                     # Training, perbandingan, test set
+│       ├── evaluate.py                  # Evaluasi out-of-fold
+│       ├── experiments.py               # Eksperimen normalisasi / fitur
+│       └── service.py                   # Inference model dan threshold
 ├── models/
-│   └── intent_model.joblib   # model terlatih (pipeline lengkap dengan preprocessing)
-├── reports/                  # hasil evaluasi
-├── tests/
+│   └── intent_model.joblib
+├── reports/
+│   ├── model_comparison.csv
+│   ├── model_comparison.md
+│   ├── summary.json
+│   ├── classification_report.txt
+│   ├── confusion_matrix.png
+│   ├── confusion_matrix_cv.png
+│   ├── f1_per_intent.csv
+│   ├── misclassified_cv.csv
+│   ├── threshold_table.csv
+│   └── preprocessing_comparison.csv
 ├── requirements.txt
 └── README.md
 ```
 
----
+Modul sentimen, RAG, generative AI, routing, guardrail final, serta automated test akan ditambahkan pada tahap berikutnya. Virtual environment dan API key tidak boleh dimasukkan ke Git.
 
 ## 4. Data dan Sumbernya
 
-| Data | Sumber dan cara pembuatan | Penyedia | Jumlah |
-|---|---|---|---|
-| Dataset intent | Dibuat tim Data Science dengan bantuan LLM (kolom `source` bernilai `llm`). Isinya variasi bahasa formal, santai, singkatan, dan typo. [ISI nama model LLM dan tanggal pembuatan] | Tim Data Science | 150 baris awal, 30 per intent. [UPDATE setelah data tambahan masuk] |
-| Split train/val/test | Stratified per intent, near-duplicate dikelompokkan agar tidak bocor antar-split | Tim Data Science | 105 / 20 / 25 |
-| Kamus normalisasi | Disusun tim Gen AI dari kata non-baku di `train.csv` dan `val.csv` (bukan dari test set) dan pengetahuan bahasa tim | Tim Gen AI | 38 entri |
-| Dataset contoh ekstraksi pesanan | [ISI] | [ISI] | [ISI] |
-| Dataset pertanyaan di luar konteks | [ISI] | [ISI] | [ISI] |
-| Kasus uji bundling | [ISI, dibuat manual berdasarkan katalog menu dan diperiksa skrip] | Tim Gen AI | [ISI] |
-| Katalog menu dan harga | Daftar menu resmi dari pemilik usaha | Teman Mulut | [ISI] |
+### Dataset klasifikasi intent
 
-### Catatan tentang data
+Dataset berasal dari tim Data Science. Kolom utama adalah `text`, `intent`, dan `source`. Data mencakup variasi bahasa formal, informal, singkatan, typo, dan gaya bahasa lokal.
 
-- Seluruh data intent saat ini berasal dari LLM, bukan pesan pelanggan asli. Data seperti ini cenderung lebih rapi daripada chat sebenarnya, sehingga performa di dunia nyata bisa lebih rendah.
-- Data tidak memuat nama, nomor telepon, atau alamat pelanggan.
-- Pemeriksaan data: tidak ada teks kosong dan tidak ada teks duplikat di train maupun val. Train berisi 21 baris per intent dan val 4 baris per intent.
-- Aturan pelabelan untuk kasus ambigu: [ISI setelah disepakati dengan tim Data Science]. Lihat bagian 6, analisis kesalahan.
+| Split | Jumlah | Sumber |
+|---|---:|---|
+| Training | 439 | 439 sintetis LLM |
+| Validation | 65 | 65 sintetis LLM |
+| Test | 65 | 40 sintetis LLM dan 25 manual |
+| **Total** | **569** | **544 sintetis LLM dan 25 manual** |
 
----
+Nama dan versi LLM yang digunakan untuk penyusunan dataset, tanggal pembuatan, serta prosedur anotasi dan penyusunan data manual perlu dikonfirmasi kepada tim Data Science sebelum penyerahan final. Data manual tidak otomatis dapat dianggap sebagai pesan pelanggan asli.
 
-## 5. Preprocessing
+File `data/raw/batch1_dibuang.csv` memuat enam contoh yang dikeluarkan dari dataset. Keenam data tersebut tidak termasuk dalam total 569 data dan tidak digunakan oleh pipeline training/evaluasi.
 
-Tahapan yang diterapkan sebelum teks masuk ke model (`src/preprocessing/text.py`):
+### Distribusi kelas dan keseimbangan data
 
-1. Mengubah ke huruf kecil.
-2. Normalisasi nominal uang dengan aturan regex (misalnya "50rb", "100k", dan "Rp 150.000" menjadi `50000`, `100000`, `150000`).
-3. Memisahkan kata berulang bergaya "dtg2" menjadi "dtg dtg".
-4. Membersihkan tanda baca dan spasi berlebih.
-5. Normalisasi singkatan dan slang dengan `data/normalization.csv` (misalnya "brp" menjadi "berapa", "blm" menjadi "belum").
+| Intent | Train | Validation | Test | Total |
+|---|---:|---:|---:|---:|
+| `keluhan` | 88 | 13 | 13 | 114 |
+| `lainnya` | 87 | 13 | 13 | 113 |
+| `pemesanan` | 89 | 13 | 13 | 115 |
+| `rekomendasi_paket` | 87 | 13 | 13 | 113 |
+| `tanya_produk` | 88 | 13 | 13 | 114 |
+| **Total** | **439** | **65** | **65** | **569** |
 
-Contoh:
+Training memiliki 87–89 contoh per kelas, sedangkan validation dan test masing-masing mempunyai 13 contoh per kelas. Distribusi antarkelas relatif seimbang. Karena itu, tidak diterapkan oversampling, undersampling, SMOTE, atau pembobotan kelas khusus pada model terpilih.
+
+Pemeriksaan terhadap ketiga CSV menunjukkan tidak ada teks kosong, duplikasi teks persis setelah pengabaian kapitalisasi dan spasi tepi, maupun duplikasi persis antarsplit setelah normalisasi. Audit tersebut tidak membuktikan bahwa seluruh parafrasa atau contoh yang sangat mirip sudah dipisahkan secara semantik; kemiripan template data sintetis masih menjadi keterbatasan.
+
+### Sumber data lain
+
+| Item | Sumber / penyedia | Status |
+|---|---|---|
+| Kamus normalisasi (38 entri) | Tim Gen AI, dari variasi kata pada train/validation dan pengetahuan bahasa tim | Tersedia di `data/normalization.csv` |
+| Katalog menu, harga, FAQ, informasi operasional | Informasi resmi pemilik Teman Mulut | Akan digunakan untuk knowledge base RAG; versi katalog perlu dicatat |
+| Dataset ekstraksi pesanan dan uji bundling | Tim Gen AI / Data Science; dilengkapi katalog resmi | Direncanakan |
+| Dataset guardrail | Pertanyaan di luar konteks usaha, disusun untuk pengujian oleh tim | Direncanakan |
+| Dataset sentimen | Ulasan pelanggan berlabel positif/negatif dari tim Data Science; sumber dan prosedur anotasi harus dicatat | Direncanakan |
+
+Dataset utama belum merupakan representasi lengkap percakapan pelanggan sebenarnya. Data sintetis berpotensi lebih teratur daripada pesan operasional, sehingga hasil evaluasi harus dibaca sesuai konteks tersebut.
+
+## 5. Preprocessing dan Peningkatan Kinerja
+
+### Tahapan preprocessing
+
+Diterapkan pada `src/preprocessing/text.py`, melalui `normalize_batch` di `src/intent/common.py`:
+
+1. Mengubah teks menjadi huruf kecil.
+2. Menormalisasi nominal uang menggunakan regex (misalnya `50rb` menjadi `50000`, `Rp 150.000` menjadi `150000`).
+3. Memisahkan kata berulang seperti `dtg2` menjadi `dtg dtg`.
+4. Menghapus tanda baca/karakter di luar huruf Latin ASCII, angka, dan spasi; merapikan spasi.
+5. Menormalisasi slang dan singkatan berdasarkan kamus (misalnya `brp` menjadi `berapa`, `blm` menjadi `belum`).
 
 | Sebelum | Sesudah |
 |---|---|
 | `Gw udh tf dr tadi pagi tp blm ada kabar` | `saya sudah transfer dari tadi pagi tapi belum ada kabar` |
 | `budget Rp 150.000 untuk ultah anak` | `budget 150000 untuk ulang tahun anak` |
+| `dtg2 50rb` | `datang datang 50000` |
 
-Preprocessing menjadi langkah pertama di dalam pipeline model, sehingga model tersimpan sudah memuatnya dan API cukup memanggil `predict` dengan teks mentah. Kamus normalisasi disusun hanya dari data latih dan validasi untuk mencegah kebocoran data.
+Preprocessing menjadi langkah pertama pipeline, diikuti TF-IDF dan classifier. Dengan demikian teks mentah dapat diteruskan ke model saat inference. File kamus normalisasi dan modul preprocessing tetap diperlukan ketika pipeline `.joblib` dimuat; kamus eksternal tidak seluruhnya tertanam sebagai data dalam artefak model.
 
-Pengaruh normalisasi pada macro-F1 (cross-validation pada train+val):
+### Eksperimen peningkatan kinerja
 
-| Model | Tanpa normalisasi | Dengan normalisasi |
-|---|---|---|
-| TF-IDF karakter + Logistic Regression | 0.739 ± 0.084 | 0.777 ± 0.074 |
-| TF-IDF karakter + Linear SVM | 0.737 ± 0.072 | 0.776 ± 0.081 |
-| TF-IDF kata + Logistic Regression | 0.667 ± 0.104 | 0.710 ± 0.084 |
+Eksperimen membandingkan pengaruh normalisasi custom dan ekstraksi fitur dengan Logistic Regression sebagai classifier tetap. Digunakan 504 data gabungan train+validation, Repeated Stratified 5-Fold Cross-Validation (3 pengulangan, 15 skor fold), macro-F1 dan akurasi. Test set tidak digunakan dalam eksperimen ini.
 
-Normalisasi menaikkan skor sekitar 4 poin di ketiga model, tetapi selisihnya masih dalam rentang simpangan baku. Kamus disusun dari data yang sama dengan yang dievaluasi, sehingga angkanya sedikit optimistis.
+| Konfigurasi | Macro-F1 (mean ± std) | Akurasi (mean ± std) |
+|---|---:|---:|
+| Character TF-IDF tanpa normalisasi custom | 0.9167 ± 0.0196 | 0.9166 ± 0.0192 |
+| **Character TF-IDF dengan normalisasi** | **0.9255 ± 0.0219** | **0.9252 ± 0.0221** |
+| Word TF-IDF dengan normalisasi | 0.8532 ± 0.0328 | 0.8558 ± 0.0318 |
 
----
+- Normalisasi custom meningkatkan rata-rata macro-F1 sebesar **0,88 poin persentase** dan akurasi sebesar **0,86 poin persentase**. Selisih ini kecil dibanding variasi skor antar-fold.
+- Character TF-IDF dibanding Word TF-IDF (keduanya dengan normalisasi) meningkatkan macro-F1 sebesar **7,23 poin persentase** dan akurasi sebesar **6,94 poin persentase**. Representasi karakter cocok dengan variasi ejaan dan singkatan dalam dataset.
+- Pada eksperimen tanpa normalisasi custom, preprocessing bawaan TF-IDF tetap aktif. Perbandingan ini bukan penghilangan seluruh preprocessing.
 
-## 6. Perbandingan Model (Klasifikasi Intent)
+Berdasarkan hasil tersebut, pipeline karakter dengan normalisasi custom tetap digunakan. Hasil tersedia pada `reports/preprocessing_comparison.csv` dan dapat direproduksi dengan `python -m src.intent.experiments`.
+
+Keterbatasan: kamus normalisasi disusun dari train+validation, termasuk data yang menjadi fold evaluasi. Hal ini berpotensi membuat estimasi efek normalisasi sedikit optimistis. Selisih kecil antar-model tidak dianggap signifikan secara statistik tanpa pengujian tambahan. Eksperimen penyetelan hyperparameter menyeluruh maupun augmentasi tambahan tidak diklaim telah dilakukan.
+
+## 6. Perbandingan dan Evaluasi Model Intent
 
 ### Metode
 
-- Data: gabungan `train.csv` dan `val.csv` (125 baris). `test.csv` (25 baris) tidak dipakai untuk memilih model maupun ambang.
-- Perbandingan model: stratified 5-fold cross-validation diulang 3 kali, metrik **macro-F1** dan akurasi (rata-rata ± simpangan baku).
-- Analisis rinci (F1 per intent, confusion matrix, kesalahan, ambang): prediksi out-of-fold dari 5-fold (`src/intent/evaluate.py`).
-- Penilaian akhir: model terpilih dilatih ulang pada train+val, lalu diuji **satu kali** pada test set.
-- Semua model memakai preprocessing yang sama.
+- Data pengembangan: 504 baris gabungan train dan validation.
+- Data penilaian akhir: 65 baris test terpisah; tidak digunakan dalam skrip cross-validation atau pemilihan ambang.
+- Perbandingan kandidat: repeated stratified 5-fold cross-validation, 3 pengulangan, seed 42, dengan macro-F1 dan akurasi (mean ± simpangan baku).
+- Analisis per intent, confusion matrix, kesalahan klasifikasi, dan ambang: prediksi out-of-fold (OOF) dari satu Stratified 5-Fold Cross-Validation, di `src/intent/evaluate.py`.
+- Penilaian akhir: pipeline Logistic Regression dilatih pada gabungan train+validation, lalu dievaluasi pada test set di `src/intent/train.py`.
+- Seluruh kandidat perbandingan utama menggunakan normalisasi yang sama. Model dievaluasi dengan metrik yang sama; TF-IDF dipelajari pada fold training masing-masing.
 
-### Perbandingan model
+### Perbandingan lima konfigurasi
 
-| Model | Macro-F1 (rata-rata ± std) | Akurasi (rata-rata ± std) |
-|---|---|---|
-| **TF-IDF karakter (2-5) + Logistic Regression** | **0.773 ± 0.051** | **0.784 ± 0.050** |
-| TF-IDF karakter (2-5) + Linear SVM | 0.755 ± 0.056 | 0.771 ± 0.052 |
-| TF-IDF karakter (2-5) + MLP (neural, dilatih sendiri) | 0.754 ± 0.100 | 0.768 ± 0.088 |
-| TF-IDF kata (1-2) + Logistic Regression | 0.681 ± 0.079 | 0.709 ± 0.057 |
-| TF-IDF kata (1-2) + Complement Naive Bayes | 0.659 ± 0.071 | 0.693 ± 0.054 |
+| Model | Macro-F1 (mean ± std) | Akurasi (mean ± std) |
+|---|---:|---:|
+| TF-IDF karakter (2–5) + Linear SVM | **0.930 ± 0.022** | **0.930 ± 0.022** |
+| **TF-IDF karakter (2–5) + Logistic Regression — model terpilih** | 0.926 ± 0.022 | 0.925 ± 0.022 |
+| TF-IDF karakter (2–5) + MLP (dilatih sendiri) | 0.920 ± 0.027 | 0.920 ± 0.027 |
+| TF-IDF kata (1–2) + Logistic Regression | 0.853 ± 0.033 | 0.856 ± 0.032 |
+| TF-IDF kata (1–2) + Complement Naive Bayes | 0.845 ± 0.037 | 0.849 ± 0.035 |
 
-### Alasan pemilihan model terbaik
+Sumber: [model_comparison.csv](reports/model_comparison.csv) dan [model_comparison.md](reports/model_comparison.md).
 
-TF-IDF karakter + Logistic Regression dipilih karena memiliki macro-F1 tertinggi dan simpangan baku paling kecil di antara tiga model teratas. Namun selisihnya dengan Linear SVM dan MLP hanya sekitar 2 poin, lebih kecil daripada simpangan baku, sehingga ketiganya tidak bisa dibedakan secara meyakinkan. MLP memiliki simpangan baku terbesar (0.100), yang menandakan hasilnya kurang stabil pada data sekecil ini. Fitur karakter jelas lebih baik daripada fitur kata (selisih sekitar 8-11 poin), yang masuk akal karena data banyak berisi singkatan dan typo. Logistic Regression juga menghasilkan probabilitas langsung, yang dibutuhkan untuk ambang keyakinan.
+### Alasan pemilihan Logistic Regression
 
-### F1 per intent (out-of-fold)
+Linear SVM memiliki rata-rata macro-F1 tertinggi (92,97%), sementara Logistic Regression karakter mencapai 92,55%. Selisih keduanya sekitar 0,42 poin persentase, jauh lebih kecil daripada simpangan baku kedua model.
 
-| Model | keluhan | lainnya | pemesanan | rekomendasi_paket | tanya_produk | macro avg |
-|---|---|---|---|---|---|---|
-| **Karakter + Logistic Regression** | 0.880 | 0.605 | 0.893 | 0.941 | 0.600 | 0.784 |
-| Karakter + Linear SVM | 0.846 | 0.571 | 0.862 | 0.941 | 0.553 | 0.755 |
-| Karakter + MLP | 0.816 | 0.500 | 0.862 | 0.960 | 0.642 | 0.756 |
-| Kata + Logistic Regression | 0.863 | 0.410 | 0.842 | 0.852 | 0.449 | 0.683 |
-| Kata + Complement Naive Bayes | 0.894 | 0.378 | 0.746 | 0.836 | 0.409 | 0.653 |
+Logistic Regression dipilih sebagai model akhir karena:
 
-Macro avg di tabel ini dari satu kali 5-fold, sehingga sedikit berbeda dari tabel sebelumnya yang memakai tiga kali pengulangan.
+- Performa dekat dengan kandidat yang memperoleh skor tertinggi.
+- Menghasilkan probabilitas kelas secara langsung melalui `predict_proba()`, sehingga dapat mendukung mekanisme confidence threshold tanpa mengandalkan softmax atas decision score SVM.
+- Arsitektur relatif sederhana dan cocok untuk inference melalui REST API.
+
+Probabilitas Logistic Regression tersebut belum dikalibrasi. Ia tidak boleh diartikan sebagai jaminan bahwa prediksi tertentu benar dengan probabilitas yang persis sama.
+
+Konfigurasi yang menghasilkan laporan ini: `TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 5), sublinear_tf=True)` dan `LogisticRegression(C=10, max_iter=3000)`, dengan preprocessing custom di dalam pipeline. Artefak akhir disimpan di `models/intent_model.joblib`.
+
+### F1-score per intent (OOF)
+
+| Model | keluhan | lainnya | pemesanan | rekomendasi_paket | tanya_produk | Macro-F1 |
+|---|---:|---:|---:|---:|---:|---:|
+| Karakter + Linear SVM | 0.960 | 0.896 | 0.965 | 0.966 | 0.886 | 0.935 |
+| **Karakter + Logistic Regression** | **0.946** | **0.887** | **0.965** | **0.960** | **0.877** | **0.927** |
+| Karakter + MLP | 0.945 | 0.884 | 0.946 | 0.970 | 0.888 | 0.927 |
+| Kata + Logistic Regression | 0.900 | 0.775 | 0.906 | 0.907 | 0.845 | 0.867 |
+| Kata + Complement Naive Bayes | 0.911 | 0.773 | 0.866 | 0.918 | 0.820 | 0.857 |
+
+Macro-F1 OOF berbeda sedikit dari rata-rata cross-validation berulang karena cara agregasi dan skema evaluasinya berbeda. Sumber: [f1_per_intent.csv](reports/f1_per_intent.csv).
 
 ### Confusion matrix
 
-Out-of-fold pada train+val: `reports/confusion_matrix_cv.png`.
-Pada test set (model akhir): `reports/confusion_matrix.png`.
+Confusion matrix pada prediksi out-of-fold dari 504 data train+validation:
 
-### Analisis kesalahan
+![Confusion matrix OOF pada data train dan validation](reports/confusion_matrix_cv.png)
 
-Dari 125 prediksi out-of-fold, 26 salah. Hampir semuanya terjadi pada satu pasangan intent:
+Confusion matrix pada test set model akhir (65 data):
 
-| Intent sebenarnya | Salah ditebak sebagai | Jumlah |
-|---|---|---|
-| `lainnya` | `tanya_produk` | 9 |
-| `tanya_produk` | `lainnya` | 5 |
-| `tanya_produk` | `keluhan` / `pemesanan` | 2 / 2 |
-| `keluhan` | `pemesanan` / `tanya_produk` | 2 / 1 |
+![Confusion matrix test set model intent](reports/confusion_matrix.png)
+
+### Analisis kesalahan klasifikasi
+
+Dari 504 prediksi OOF Logistic Regression, **467 benar** dan **37 salah**, menghasilkan akurasi OOF sekitar 92,66%.
+
+| Intent sebenarnya | Jumlah salah prediksi |
+|---|---:|
+| `lainnya` | 14 |
+| `tanya_produk` | 8 |
+| `pemesanan` | 6 |
+| `keluhan` | 5 |
+| `rekomendasi_paket` | 4 |
+| **Total** | **37** |
+
+Pasangan kesalahan yang paling sering muncul:
+
+| Intent sebenarnya | Prediksi model | Jumlah |
+|---|---|---:|
+| `lainnya` | `tanya_produk` | 8 |
+| `tanya_produk` | `lainnya` | 6 |
+| `lainnya` | `keluhan` | 4 |
+| `rekomendasi_paket` | `tanya_produk` | 4 |
+| `keluhan` | `tanya_produk` | 4 |
 
 Contoh:
 
-- `lainnya` yang berbentuk pertanyaan dekat dengan usaha tertukar dengan `tanya_produk`, misalnya "cara bikin mochi biar kenyal gimana sih" dan "gaji karyawan di sini brp ya kak".
-- `tanya_produk` yang membahas operasional tertukar dengan `lainnya`, misalnya "bisa bayar pake qris gak kak?", "lokasinya dmn ya", dan "cara pesennya gmn sih kak".
+| Teks | Label sebenarnya | Prediksi | Confidence |
+|---|---|---|---:|
+| Selamat siang, apakah Anda mengetahui berita terbaru mengenai harga BBM hari ini? | `lainnya` | `tanya_produk` | 0.782 |
+| Kak rekomendasi lagu galau yg lagi hits apa yaa 🎧 | `lainnya` | `rekomendasi_paket` | 0.705 |
+| dimsm ori 1 porsi isi brp | `tanya_produk` | `pemesanan` | 0.709 |
+| Hari Minggu buka gak sihh kak? | `tanya_produk` | `lainnya` | 0.552 |
 
-Kesalahan ini lebih mencerminkan **batas definisi intent yang belum jelas** (apakah pertanyaan cara bayar, jam buka, lokasi, dan cara pesan termasuk `tanya_produk`?) daripada kelemahan algoritma. Daftar lengkap ada di `reports/misclassified_cv.csv`. Tindak lanjut: [ISI keputusan aturan label atau penambahan intent bersama tim Data Science].
+Kata seperti “harga” dan “rekomendasi” dapat muncul pada pertanyaan di luar konteks usaha. Pertanyaan operasional, ungkapan singkat, dan variasi bahasa lokal juga dapat menyebabkan kebingungan antarkelas. Oleh karena itu, confidence threshold tidak cukup sebagai satu-satunya guardrail. Guardrail konteks bisnis dan pengujian kasus di luar domain harus diterapkan secara terpisah. Tim perlu menyepakati aturan anotasi kasus ambigu; belum diasumsikan ada perubahan label.
 
-### Ambang keyakinan
+Daftar lengkap: [misclassified_cv.csv](reports/misclassified_cv.csv).
 
-Ambang dipilih dari prediksi out-of-fold (bukan dari test set) dengan syarat akurasi pada pesan yang dijawab minimal 85% dan minimal 70% pesan tetap dijawab otomatis.
+### Penentuan confidence threshold
 
-| Ambang | Pesan yang dijawab | Akurasi pada yang dijawab |
-|---|---|---|
-| 0.30 | 99,2% | 79,8% |
-| **0.35 (dipakai)** | 83,2% | 85,6% |
-| 0.40 | 71,2% | 87,6% |
-| 0.45 | 60,0% | 90,7% |
-| 0.50 | 55,2% | 91,3% |
+Ambang dipilih dari probabilitas maksimum prediksi OOF Logistic Regression, bukan dari test set. Target evaluasi:
 
-Pesan di bawah ambang dikembalikan sebagai `LOW_CONFIDENCE` agar kasir memeriksa manual. Keyakinan model belum dikalibrasi, jadi ambang perlu ditinjau ulang setelah data bertambah. Ambang dapat diubah lewat variabel lingkungan `CONFIDENCE_THRESHOLD`.
+- Accuracy accepted minimal **95%**.
+- Coverage minimal **75%**.
+
+Coverage adalah persentase input dengan confidence lebih besar atau sama dengan threshold. Accuracy accepted adalah akurasi khusus pada prediksi yang melewati threshold.
+
+| Threshold | Coverage | Accuracy accepted |
+|---|---:|---:|
+| 0.20 | 100.0% | 92.7% |
+| 0.25 | 99.8% | 92.8% |
+| 0.30 | 99.8% | 92.8% |
+| 0.35 | 98.0% | 93.3% |
+| 0.40 | 96.0% | 94.0% |
+| **0.45 (dipilih)** | **92.3%** | **95.7%** |
+| 0.50 | 87.1% | 97.0% |
+| 0.55 | 82.3% | 97.3% |
+| 0.60 | 77.2% | 98.5% |
+| 0.65 | 72.6% | 98.6% |
+| 0.70 | 64.3% | 98.8% |
+
+Threshold **0.45** dipilih karena merupakan nilai terendah pada grid evaluasi yang memenuhi kedua target sekaligus. Pada OOF, sekitar 465 dari 504 pesan diterima, dengan 445 prediksi benar di antara pesan yang diterima (95,7% setelah pembulatan). Sisanya dialihkan ke pemeriksaan manual atau klarifikasi.
+
+Default threshold pada `src/intent/service.py` telah disesuaikan menjadi `0.45`. Nilai dapat dikonfigurasi melalui environment variable `CONFIDENCE_THRESHOLD`. Jika skor berada di bawah ambang, `IntentService` memunculkan `LowConfidence`; pemetaan menjadi respons HTTP 422 `LOW_CONFIDENCE` pada API asli masih perlu diintegrasikan.
+
+Sumber: [threshold_table.csv](reports/threshold_table.csv). Angka accuracy accepted bukan akurasi seluruh data, bukan hasil test set, dan bukan jaminan performa production.
 
 ### Penilaian akhir pada test set
 
-Model terpilih dilatih pada train+val dan diuji satu kali pada `test.csv`:
+Model terpilih diuji menggunakan 65 data yang disisihkan (13 per kelas). Berikut hasil prediksi kelas biasa tanpa penyaringan confidence threshold:
 
 | Metrik | Nilai |
-|---|---|
-| Macro-F1 | 0.719 |
-| Akurasi | 0.720 |
+|---|---:|
+| Macro-F1 | **0.922986 (92.30%)** |
+| Akurasi | **0.923077 (92.31%)** |
+| Jumlah prediksi benar | 60 dari 65 |
+| Jumlah prediksi salah | 5 dari 65 |
 
-Test set hanya 25 baris (5 per intent), sehingga satu salah tebak mengubah akurasi 4 poin. Selain itu, sebelum ambang dipilih secara terpisah dari test set, pernah dilakukan pemeriksaan awal pada test set, sehingga angka ini dianggap **indikatif**. Setelah data tambahan masuk, penilaian akhir akan diulang pada test set baru. [ISI hasil penilaian akhir yang diperbarui]
+Laporan klasifikasi (angka dibulatkan sesuai `classification_report.txt`):
 
----
+| Intent | Precision | Recall | F1-score | Support |
+|---|---:|---:|---:|---:|
+| `keluhan` | 0.92 | 0.92 | 0.92 | 13 |
+| `lainnya` | 0.92 | 0.85 | 0.88 | 13 |
+| `pemesanan` | 0.93 | 1.00 | 0.96 | 13 |
+| `rekomendasi_paket` | 1.00 | 0.92 | 0.96 | 13 |
+| `tanya_produk` | 0.86 | 0.92 | 0.89 | 13 |
 
-## 7. Pengujian Penolakan di Luar Konteks
+Sumber: [summary.json](reports/summary.json) dan [classification_report.txt](reports/classification_report.txt).
 
-Minimal 10 pertanyaan di luar konteks usaha diuji untuk memastikan asisten menolak dengan sopan. Bagian ini diisi setelah fitur tanya jawab dan penolakan selesai.
+Test set masih relatif kecil sehingga satu kesalahan mengubah akurasi sekitar 1,54 poin persentase. Sebagaimana dicatat pada dokumentasi sebelumnya, pernah ada pemeriksaan pada test set awal berukuran 25 data; independensi penuh test set terbaru terhadap proses pengembangan sebelumnya perlu dikonfirmasi. Bila konfigurasi model diubah berdasarkan hasil test yang telah diketahui, gunakan test set baru yang benar-benar disisihkan untuk evaluasi independen.
 
-| No | Pertanyaan di luar konteks | Respons asisten | Lolos? |
-|---|---|---|---|
-| 1 | [ISI] | [ISI] | [ISI] |
-| 2 | [ISI] | [ISI] | [ISI] |
-| 3 | [ISI] | [ISI] | [ISI] |
-| 4 | [ISI] | [ISI] | [ISI] |
-| 5 | [ISI] | [ISI] | [ISI] |
-| 6 | [ISI] | [ISI] | [ISI] |
-| 7 | [ISI] | [ISI] | [ISI] |
-| 8 | [ISI] | [ISI] | [ISI] |
-| 9 | [ISI] | [ISI] | [ISI] |
-| 10 | [ISI] | [ISI] | [ISI] |
+## 7. Pengujian Guardrail di Luar Konteks
 
-Ringkasan: [ISI jumlah lolos dari total].
+Mock `ask-menu` sudah menolak beberapa kata kunci (misalnya cuaca dan politik), tetapi mekanisme tersebut belum memenuhi guardrail final. Model intent juga dapat salah menganggap pertanyaan di luar domain sebagai pertanyaan produk dengan confidence tinggi.
 
----
+Rencana guardrail final:
 
-## 8. Evaluasi Fitur Generatif
+- Validasi konteks bisnis sebelum fitur generatif atau RAG menjawab.
+- Tolak pertanyaan di luar lingkup usaha dengan sopan.
+- Jika model ragu, minta klarifikasi atau alihkan ke pemeriksaan manusia.
+- Jangan mengarang menu, harga, atau kebijakan usaha.
 
-| Fitur | Cara evaluasi | Hasil |
+Untuk memenuhi rubrik, uji minimal 10 pertanyaan di luar konteks setelah implementasi final. Catat respons aktual dan status lolos/gagal pada tabel pengujian, serta jumlah penolakan yang sesuai. Tambahkan uji pertanyaan valid sebagai kontrol agar guardrail tidak menolak pelanggan yang sah.
+
+**Status: belum diuji secara final.** Tidak ada angka keberhasilan guardrail yang diklaim saat ini.
+
+## 8. Fitur Generatif, RAG, dan Model Sentimen
+
+| Fitur | Rancangan / evaluasi yang direncanakan | Status |
 |---|---|---|
-| Ekstraksi pesanan | Dibandingkan dengan dataset contoh ekstraksi | [ISI] |
-| Rekomendasi bundling | Skrip memeriksa total ≤ bujet, menu ada di katalog, `must_include` dan `must_exclude` dipenuhi | [ISI] |
-| RAG tanya-jawab menu | [ISI] | [ISI] |
+| Ekstraksi pesanan | API model proprietary (rencana: Gemini), structured prompt, validasi JSON, kecocokan item dan kuantitas terhadap katalog | Belum diimplementasikan |
+| Rekomendasi bundling | Rekomendasi sesuai anggaran; total dan validitas item harus diperiksa dengan kode | Belum diimplementasikan |
+| Structured prompt | Template berisi peran, aturan konteks, gaya bahasa, serta format output; few-shot bila diperlukan | Direncanakan |
+| RAG tanya jawab | Knowledge base resmi, embedding multilingual, ChromaDB, retrieval, dan model generation; evaluasi relevansi sumber serta ketepatan jawaban | Direncanakan |
+| Klasifikasi sentimen | Model tambahan dilatih dari ulasan berlabel positif/negatif; macro-F1, confusion matrix, dan test set terpisah; integrasi hasil ke aplikasi/dasbor | Direncanakan |
 
----
+Model generatif akan menjadi fitur pendukung yang terpisah dari model utama klasifikasi intent yang dilatih sendiri. Untuk RAG, nama dan versi embedding model, konfigurasi vector database, versi knowledge base serta model generation akan didokumentasikan setelah pemilihan dan implementasi. Sumber dataset dan prosedur anotasi model sentimen juga akan ditambahkan setelah tersedia.
 
 ## 9. Teknologi dan Sumber
 
-### Komponen
+### Library yang digunakan
 
-- Model intent: TF-IDF karakter + Logistic Regression, dibangun dan dilatih sendiri dengan scikit-learn.
-- Model generation: [ISI, misalnya API proprietary atau SLM/LLM lokal]
-- Model embedding: [ISI]
-- Vector database: [ISI, ChromaDB atau FAISS]
-- Serving: FastAPI dengan dokumentasi Swagger/OpenAPI otomatis
-- Kanal: WhatsApp Cloud API (nomor uji)
-
-### Library dan sumber eksternal
-
-| Item | Versi | Kegunaan | Sumber |
+| Item | Versi yang tercatat | Kegunaan | Sumber |
 |---|---|---|---|
-| scikit-learn | 1.10.0 | Model, TF-IDF, cross-validation, metrik | https://scikit-learn.org |
-| pandas | 3.1.2 | Pemuatan dan pengolahan data | https://pandas.pydata.org |
-| numpy | 2.5.5 | Komputasi numerik | https://numpy.org |
-| scipy | 1.18.1 | Dependensi scikit-learn | https://scipy.org |
-| joblib | 1.6.0 | Menyimpan dan memuat model | https://joblib.readthedocs.io |
-| matplotlib | 3.11.2 | Confusion matrix | https://matplotlib.org |
-| FastAPI | [ISI] | REST API | https://fastapi.tiangolo.com |
-| [ISI] | [ISI] | [ISI] | [ISI] |
+| scikit-learn | 1.10.0 | TF-IDF, training, cross-validation, metrik | https://scikit-learn.org/ |
+| pandas | 3.1.2 | Pemuatan dan pengolahan data | https://pandas.pydata.org/ |
+| numpy | 2.5.5 | Komputasi numerik | https://numpy.org/ |
+| scipy | 1.18.1 | Dependensi komputasi scikit-learn | https://scipy.org/ |
+| joblib | 1.6.0 | Penyimpanan dan pemuatan model | https://joblib.readthedocs.io/ |
+| matplotlib | 3.11.2 | Visualisasi confusion matrix | https://matplotlib.org/ |
+| FastAPI | 0.168.1 | Mock REST API dan OpenAPI | https://fastapi.tiangolo.com/ |
+| Uvicorn | 0.58.0 | Server ASGI | https://www.uvicorn.org/ |
+| Pydantic | 2.14.4 | Skema dan validasi input API | https://docs.pydantic.dev/ |
+| Python standard library | Python 3.13 pada log environment pengembangan | Regex, JSON, pengelolaan path dan environment | https://docs.python.org/3/ |
 
-Dataset: lihat bagian 4. Model pralatih tidak dipakai pada model intent.
+Versi library model mengikuti `requirements.txt` yang digunakan untuk training. Versi FastAPI, Uvicorn dan Pydantic diambil dari log instalasi environment pengembangan; pastikan ketiganya juga tercatat di `requirements.txt` terbaru sebelum handoff. Sumber dataset dijelaskan pada bagian 4. Tidak ada model pralatih yang digunakan dalam pipeline klasifikasi intent.
 
-### Kepatuhan terhadap aturan program
+### Komponen yang direncanakan
 
-- Model utama (klasifikasi intent) dibangun dan dilatih sendiri, bukan model siap pakai.
-- API model generatif hanya dipakai untuk fitur tambahan, bukan sebagai pengganti model utama.
-- Tidak memakai AutoML.
-- Tidak memodifikasi atau mem-fork proyek AI milik orang lain sebagai dasar proyek.
+- Generation: Gemini API (model/version belum dipilih), dokumentasi https://ai.google.dev/gemini-api/docs.
+- Embedding: Sentence Transformers multilingual (model/version belum dipilih), dokumentasi https://www.sbert.net/.
+- Vector database: ChromaDB, dokumentasi https://docs.trychroma.com/.
+- Kanal: WhatsApp Cloud API (nomor uji), dokumentasi https://developers.facebook.com/docs/whatsapp/cloud-api/.
 
----
+Komponen di atas merupakan rencana, bukan daftar dependensi yang sudah dipasang atau layanan yang sudah berfungsi.
 
-## 10. API
+## 10. REST API dan Kontrak Integrasi (Mock)
 
-Dokumentasi interaktif (Swagger) tersedia di `/docs` saat server berjalan. Kontrak lengkap (request, response, kode error) disepakati bersama tim Full-stack: [ISI LINK DOKUMEN KONTRAK].
+Mock API terdapat pada `app/main.py` untuk membantu tim Full-stack mengembangkan integrasi sesuai draf kontrak. Seluruh respons AI di endpoint ini masih berupa contoh atau pencocokan kata kunci. `GET /api/v1/health` mengembalikan versi `mock-v0`, bukan verifikasi kesehatan model asli.
 
-| Endpoint | Fungsi |
-|---|---|
-| `POST /api/v1/predict-intent` | Klasifikasi maksud pesan |
-| `POST /api/v1/extract-order` | Ekstraksi pesanan dari teks |
-| `POST /api/v1/recommend-bundle` | Rekomendasi paket sesuai bujet |
-| `POST /api/v1/ask-menu` | Tanya jawab menu (RAG) |
-| `GET /api/v1/health` | Cek status API dan versi model |
+| Endpoint | Request utama | Fungsi / status |
+|---|---|---|
+| `GET /api/v1/health` | — | Health check mock |
+| `POST /api/v1/predict-intent` | `text` | Klasifikasi intent mock; akan menggunakan model asli |
+| `POST /api/v1/extract-order` | `text` | Ekstraksi pesanan dummy |
+| `POST /api/v1/recommend-bundle` | `budget`, opsional `people`, `preference` | Rekomendasi dummy |
+| `POST /api/v1/ask-menu` | `question` | Jawaban dummy dan penolakan kata kunci terbatas |
 
-Contoh:
+Contoh request `POST /api/v1/predict-intent`:
 
 ```json
-// POST /api/v1/predict-intent
-{ "text": "Kak pesan mochi mix 2 sama tiramisu 1" }
+{
+  "text": "Kak pesan mochi mix 2 sama tiramisu 1"
+}
+```
 
-// Response
+Contoh respons Mock API (confidence 0.96 adalah nilai dummy, bukan hasil model):
+
+```json
 {
   "intent": "pemesanan",
-  "confidence": 0.9192,
+  "confidence": 0.96,
   "all_scores": {
-    "keluhan": 0.0, "lainnya": 0.0, "pemesanan": 0.9192,
-    "rekomendasi_paket": 0.0, "tanya_produk": 0.0
+    "pemesanan": 0.96,
+    "tanya_produk": 0.01,
+    "rekomendasi_paket": 0.01,
+    "keluhan": 0.01,
+    "lainnya": 0.01
   }
 }
 ```
 
-(Nilai `all_scores` selain `pemesanan` dipersingkat pada contoh ini.)
-
 Format error seragam:
 
 ```json
-{ "error": { "code": "INVALID_INPUT", "message": "Teks tidak boleh kosong." } }
+{
+  "error": {
+    "code": "INVALID_INPUT",
+    "message": "Teks tidak boleh kosong."
+  }
+}
 ```
 
 | HTTP | Code | Keterangan |
 |---|---|---|
-| 400 | `INVALID_INPUT` | Input kosong, lebih dari 500 karakter, atau format salah |
-| 422 | `LOW_CONFIDENCE` | Keyakinan model di bawah ambang, kasir diminta cek manual |
-| 429 | `QUOTA_EXCEEDED` | Kuota API generatif habis |
-| 503 | `AI_SERVICE_UNAVAILABLE` | API generatif gagal, timeout, atau model belum termuat |
-| 500 | `INTERNAL_ERROR` | Kesalahan tak terduga |
+| 400 | `INVALID_INPUT` | Input tidak valid, teks kosong atau lebih dari 500 karakter |
+| 422 | `LOW_CONFIDENCE` | Prediksi di bawah ambang; perlu pemeriksaan manual (disimulasikan di mock) |
+| 429 | `QUOTA_EXCEEDED` | Kuota API generatif habis (disimulasikan di mock) |
+| 503 | `AI_SERVICE_UNAVAILABLE` | Layanan tidak tersedia / timeout (disimulasikan di mock) |
+| 500 | `INTERNAL_ERROR` | Kesalahan internal (disimulasikan di mock) |
 
----
+Mock menggunakan Pydantic untuk validasi panjang teks, nilai anggaran, dan jumlah orang. Input berisi whitespace saja masih perlu ditolak secara eksplisit pada API. Header `X-Mock-Error` dapat digunakan untuk simulasi error, tetapi tidak boleh dibiarkan sebagai mekanisme pemicu error saat layanan produksi digunakan.
+
+Kontrak final, termasuk endpoint, skema request/response, kode error, dan mapping intent, perlu dikonfirmasi bersama tim Full-stack dan tautan dokumen kesepakatannya ditambahkan. Endpoint awal `/api/v1/co-pilot/parse` serta label `CHECK_TABLE_STATUS` belum tersedia pada implementasi saat ini; pastikan apakah keduanya masih diwajibkan dalam kontrak akhir.
 
 ## 11. Cara Menjalankan
 
-Perintah di bawah dijalankan dari folder `ai-service` (contoh untuk Windows PowerShell).
+Jalankan perintah dari direktori `ai-service`. Jika virtual environment sudah tersedia, gunakan environment yang sama.
+
+### Instalasi (Windows PowerShell)
 
 ```powershell
-# 1. Buat dan aktifkan virtual environment (cukup sekali)
+cd ai-service
 python -m venv .venv
-.venv\Scripts\activate
-
-# 2. Pasang dependensi
-pip install -r requirements.txt
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
-Di Mac atau Linux, aktivasi memakai `source .venv/bin/activate`.
+Untuk macOS/Linux, aktivasi menggunakan `source .venv/bin/activate`. Perintah `cd ai-service` tidak diperlukan jika terminal sudah berada di folder tersebut.
 
-### Melatih dan mengevaluasi model
+Jika tiga dependensi API belum tercatat dalam requirements, tambahkan versi yang sesuai dengan environment pengembangan:
+
+```txt
+fastapi==0.168.1
+uvicorn==0.58.0
+pydantic==2.14.4
+```
+
+### Training dan evaluasi model intent
 
 ```powershell
-# Perbandingan model dan penilaian akhir di test set (menyimpan models/intent_model.joblib)
+# Perbandingan model, training pipeline akhir, dan evaluasi test set
 python -m src.intent.train
 
-# F1 per intent, confusion matrix, analisis kesalahan, ambang keyakinan
+# F1 per intent, analisis error, confusion matrix CV, dan threshold
 python -m src.intent.evaluate
+
+# Eksperimen normalisasi custom dan ekstraksi fitur
+python -m src.intent.experiments
 ```
 
-Hasil tersimpan di folder `reports/`: `model_comparison.md`, `summary.json`, `classification_report.txt`, `f1_per_intent.csv`, `threshold_table.csv`, `misclassified_cv.csv`, `confusion_matrix.png`, dan `confusion_matrix_cv.png`.
+Model yang sudah tersedia tidak perlu dilatih ulang untuk sekadar menjalankan eksperimen atau serving. Jika mengubah konfigurasi setelah melihat hasil test, gunakan test set baru untuk penilaian independen. Simpan semua hasil evaluasi di `reports/`.
 
-### Menjalankan pengujian
+Gunakan versi scikit-learn yang sama saat melatih dan memuat model. Pastikan `data/normalization.csv` dan modul preprocessing tersedia bersama artefak `.joblib`. Hanya muat artefak joblib dari sumber yang dipercaya.
+
+### Menjalankan Mock API
 
 ```powershell
-pytest
+python -m uvicorn app.main:app --reload --port 8000
 ```
 
-### Menjalankan API
+- Swagger UI: http://127.0.0.1:8000/docs
+- OpenAPI JSON: http://127.0.0.1:8000/openapi.json
+- Health check: http://127.0.0.1:8000/api/v1/health
+
+Dari root repositori, alternatifnya adalah `python -m uvicorn app.main:app --app-dir ai-service --reload`.
+
+### Contoh request lokal (PowerShell)
 
 ```powershell
-uvicorn src.api.main:app --reload
+Invoke-RestMethod http://127.0.0.1:8000/api/v1/health
+
+Invoke-RestMethod -Method Post `
+  -Uri http://127.0.0.1:8000/api/v1/predict-intent `
+  -ContentType "application/json" `
+  -Body '{"text":"Kak pesan mochi mix 2"}'
 ```
 
-Dokumentasi API: http://localhost:8000/docs
+Untuk menguji format error pada mock:
 
-Catatan: model tersimpan (`.joblib`) harus dibuka dengan versi scikit-learn yang sama dengan saat dilatih (lihat `requirements.txt`). Jika muncul peringatan `InconsistentVersionWarning`, pasang versi yang sesuai atau latih ulang model.
+```powershell
+Invoke-RestMethod -Method Post `
+  -Uri http://127.0.0.1:8000/api/v1/predict-intent `
+  -Headers @{"X-Mock-Error" = "429"} `
+  -ContentType "application/json" `
+  -Body '{"text":"halo"}'
+```
 
----
+Uji manual juga dapat dilakukan melalui Swagger. Automated API test, pengujian guardrail final, dan pengujian deployment perlu ditambahkan; belum ada klaim seluruhnya lulus.
 
-## 12. Keterbatasan
+## 12. Keterbatasan dan Rencana Tindak Lanjut
 
-- Dataset intent masih kecil (150 baris) dan seluruhnya berasal dari LLM. Hasil evaluasi belum tentu mewakili pesan pelanggan asli.
-- Test set kecil (25 baris), sehingga selisih kecil antar-model belum signifikan. Tiga model teratas tidak dapat dibedakan secara meyakinkan.
-- Intent `lainnya` dan `tanya_produk` sering tertukar karena batas definisinya belum jelas (lihat bagian 6).
-- Keyakinan model belum dikalibrasi, dan ambang 0.35 perlu ditinjau ulang setelah data bertambah.
-- Pesanan dari GrabFood, TikTok, dan Instagram tidak dibaca otomatis. Integrasinya di luar cakupan. Pesan dapat ditempel ke sistem untuk diekstraksi.
-- Pemakaian WhatsApp sungguhan (di luar nomor uji) memerlukan akun bisnis dan keputusan terpisah dari pemilik usaha.
-- Aplikasi tidak terhubung ke rekening bank atau payment gateway.
-- Ini prototype/MVP, belum dijanjikan siap operasional penuh.
+- Dataset didominasi data sintetis (544 dari 569). Hasil evaluasi belum tentu mewakili percakapan pelanggan sebenarnya.
+- Test set hanya 65 data. Belum ada hasil evaluasi terpisah antara test sintetis dan manual.
+- Walaupun tidak ditemukan duplikasi persis setelah normalisasi, kemungkinan parafrasa atau template sintetis yang mirip antarfold masih ada. Kamus normalisasi dibuat dari train+validation, yang dapat membuat estimasi cross-validation optimistis.
+- Intent `lainnya` dan `tanya_produk` relatif sering tertukar. Perjelas pedoman anotasi dan lakukan evaluasi guardrail independen.
+- Confidence belum dikalibrasi; ambang 0.45 dipilih pada OOF dan perlu dievaluasi kembali pada data representatif ketika sistem digunakan.
+- API saat ini mock, bukan serving model asli. Respons generatif dan rekomendasi belum dapat diandalkan untuk pesanan sungguhan.
+- RAG, model sentimen, structured prompt, integrasi kanal WhatsApp, dan deployment online masih perlu diimplementasikan.
+- Pesanan dari GrabFood, TikTok, dan Instagram tidak dibaca otomatis. Integrasi platform tersebut di luar cakupan langsung; pesan dapat ditempelkan ke sistem sesuai desain.
+- Aplikasi tidak terhubung ke rekening bank atau payment gateway. Ini prototipe/MVP, bukan klaim siap produksi.
 
----
+### Checklist pengerjaan
+
+| Kategori | Kriteria | Status |
+|---|---|---|
+| Main Quest | Masalah, pengguna sasaran, penanganan sebelumnya | Terdokumentasi |
+| Main Quest | Model AI utama berdasarkan data Data Science | Selesai |
+| Main Quest | Preprocessing | Selesai |
+| Main Quest | Sumber data dan library | Terdokumentasi sebagian; identitas LLM dan data manual perlu dikonfirmasi |
+| Main Quest | Fitur generatif proprietary | Belum |
+| Main Quest | Perbandingan minimal dua konfigurasi dan alasan pemilihan | Selesai |
+| Main Quest | Serving REST API model asli secara online | Mock tersedia, belum selesai |
+| Pengembangan Model AI | Keseimbangan kelas | Selesai |
+| Pengembangan Model AI | Teknik peningkatan performa | Selesai, dibuktikan dengan eksperimen preprocessing/fitur |
+| Pengembangan Model AI | Test set terpisah dan dokumentasi metrik | Selesai; keterbatasan test dijelaskan |
+| Pengembangan Model AI | Model tambahan (sentimen) | Direncanakan |
+| Fitur Generatif | RAG (generation, embedding, vector database) | Direncanakan |
+| Fitur Generatif | Klasifikasi ≥4 intent dan routing | Model 5 intent tersedia; routing belum |
+| Fitur Generatif | Structured prompt | Direncanakan |
+| Fitur Generatif | Guardrail dan minimal 10 pengujian di luar konteks | Mock terbatas; belum diuji final |
+| Penyajian dan Integrasi | Kesepakatan kontrak Full-stack | Draf tersedia; kesepakatan belum dikonfirmasi |
+| Penyajian dan Integrasi | Validasi input dan kegagalan AI | Validasi/error mock tersedia; integrasi aktual belum |
+| Penyajian dan Integrasi | Integrasi WhatsApp/kanal UMKM | Direncanakan |
+| Penyajian dan Integrasi | Swagger/OpenAPI | Tersedia untuk mock; perbarui saat API asli selesai |
 
 ## 13. Tim
 
 | Nama | Peran |
 |---|---|
-| Fahad Muhammad Alfarizi | [ISI] |
-| Azkiya Fauzan Sri Hidayat | [ISI] |
-| Ahmad Fadhilah Gumantara | [ISI] |
+| Fahad Muhammad Alfarizi | Perlu dikonfirmasi |
+| Azkiya Fauzan Sri Hidayat | Perlu dikonfirmasi |
+| Ahmad Fadhilah Gumantara | Dev AI 2 — pengembangan dan evaluasi model AI |
 
-Tim lain yang terlibat: Data Science ([ISI nama]) dan Full-stack ([ISI nama]).
+Nama PIC Data Science, Full-stack serta penanggung jawab Dev AI 1 perlu dilengkapi bersama tim.
 
 Program: Asah 2026, dipimpin Dicoding dan didukung GoTo.

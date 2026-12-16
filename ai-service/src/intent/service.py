@@ -9,9 +9,11 @@ ROOT = Path(__file__).resolve().parents[2]
 MODEL_PATH = Path(os.getenv("INTENT_MODEL_PATH", ROOT / "models" / "intent_model.joblib"))
 MODEL_VERSION = os.getenv("MODEL_VERSION", "intent-v1")
 MAX_TEXT_LENGTH = int(os.getenv("MAX_TEXT_LENGTH", "500"))
-# Ambang keyakinan. Nilai awal dipilih dari test set kecil (25 baris), jadi
-# tinjau ulang setelah data bertambah. Keyakinan model belum dikalibrasi.
-CONFIDENCE_THRESHOLD = float(os.getenv("CONFIDENCE_THRESHOLD", "0.50"))
+# Ambang keyakinan dipilih berdasarkan evaluasi out-of-fold
+# pada 504 data train dan validation.
+# Coverage: 92.3%, accuracy accepted: 95.7%.
+# Probabilitas model belum dikalibrasi.
+CONFIDENCE_THRESHOLD = float(os.getenv("CONFIDENCE_THRESHOLD", "0.45"))
 
 
 class InvalidInput(ValueError):

@@ -1,0 +1,14 @@
+[
+  {"question": "Berapa harga dimsum original isi empat?", "expected_ids": ["DIMSUM_ORIGINAL_4"]},
+  {"question": "Dimsum ori isi 6 harganya brp kak?", "expected_ids": ["DIMSUM_ORIGINAL_6"]},
+  {"question": "Mentai satu paket isinya berapa ya?", "expected_ids": ["DIMSUM_MENTAI_6"]},
+  {"question": "Pangsit ayam kuah harganya?", "expected_ids": ["PANGSIT_AYAM_KUAH_7"]},
+  {"question": "Pangsit goreng isi tujuh brp?", "expected_ids": ["PANGSIT_AYAM_GORENG_7"]},
+  {"question": "Mochi mix isi 3 dan isi 6 harganya berapa?", "expected_ids": ["MOCHI_MIX_3", "MOCHI_MIX_6"]},
+  {"question": "Mochi ultah premium berapa?", "expected_ids": ["MOCHI_BIRTHDAY_PREMIUM"]},
+  {"question": "Classic tiramisu berapa harganya?", "expected_ids": ["TIRAMISU_CLASSIC"]},
+  {"question": "Berapa harga soft cookie matcha?", "expected_ids": ["SOFT_COOKIES_MATCHA"]},
+  {"question": "Daifuku mangga whipcream harganya berapa?", "expected_ids": ["DAIFUKU_MOCHI_MANGGA_WHIPCREAM"]},
+  {"question": "Dubai mochi strawberry nutella harga berapa?", "expected_ids": ["DUBAI_CHEWY_MOCHI_STRAWBERRY_NUTELLA"]},
+  {"question": "Dimsum goreng keju isinya berapa?", "expected_ids": ["DIMSUM_GORENG_KEJU_2"]}
+]

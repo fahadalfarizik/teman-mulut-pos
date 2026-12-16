@@ -1,0 +1,9 @@
+{
+  "n_cases": 12,
+  "top_k": 5,
+  "embedding_model": "intfloat/multilingual-e5-small",
+  "catalog_fingerprint": "99532b15030773b4870401f0ff949af70616e974a75ef3dda3ccaa62ac9fe649",
+  "hit_at_k": 1.0,
+  "recall_at_k": 1.0,
+  "mrr_at_k": 0.9583333333333334
+}
