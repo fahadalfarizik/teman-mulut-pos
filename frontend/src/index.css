@@ -1,0 +1,5 @@
+
+@import "@fontsource-variable/plus-jakarta-sans";
+@import "tailwindcss";
+@import "./styles/tokens.css";
+@import "./styles/global.css";
