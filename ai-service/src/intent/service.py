@@ -11,7 +11,7 @@ MODEL_VERSION = os.getenv("MODEL_VERSION", "intent-v1")
 MAX_TEXT_LENGTH = int(os.getenv("MAX_TEXT_LENGTH", "500"))
 # Ambang keyakinan. Nilai awal dipilih dari test set kecil (25 baris), jadi
 # tinjau ulang setelah data bertambah. Keyakinan model belum dikalibrasi.
-CONFIDENCE_THRESHOLD = float(os.getenv("CONFIDENCE_THRESHOLD", "0.35"))
+CONFIDENCE_THRESHOLD = float(os.getenv("CONFIDENCE_THRESHOLD", "0.50"))
 
 
 class InvalidInput(ValueError):

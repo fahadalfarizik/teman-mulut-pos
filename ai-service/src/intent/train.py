@@ -5,7 +5,7 @@ Jalankan dari folder ai-service:
 
 Alur:
 1. Bandingkan semua kandidat dengan stratified 5-fold CV (diulang 3x) pada train+val.
-2. Pilih model dengan macro-F1 CV tertinggi.
+2. Latih model akhir (FINAL_MODEL, dipilih berdasarkan hasil CV dan kebutuhan probabilitas).
 3. Latih ulang model terpilih pada train+val, evaluasi SEKALI pada test.
 4. Simpan model, tabel perbandingan, laporan per-intent, dan confusion matrix.
 """
@@ -35,6 +35,10 @@ DATA = ROOT / "data" / "raw"
 MODELS = ROOT / "models"
 REPORTS = ROOT / "reports"
 SEED = 42
+# Model akhir ditetapkan eksplisit. Di data 425 baris, Linear SVM dan Logistic Regression
+# selisih skornya jauh di bawah simpangan baku, sehingga dipilih Logistic Regression
+# karena menghasilkan probabilitas asli (dibutuhkan untuk ambang keyakinan).
+FINAL_MODEL = "TF-IDF karakter + Logistic Regression"
 
 
 def char_tfidf():
@@ -99,7 +103,7 @@ def main():
             f.write(f"| {r.model} | {r.macro_f1_mean:.3f} ± {r.macro_f1_std:.3f} "
                     f"| {r.accuracy_mean:.3f} ± {r.accuracy_std:.3f} |\n")
 
-    best_name = table.iloc[0]["model"]
+    best_name = FINAL_MODEL
     best = candidates()[best_name]()
     best.fit(X_dev, y_dev)
 
@@ -120,7 +124,7 @@ def main():
     joblib.dump(best, MODELS / "intent_model.joblib")
     (REPORTS / "summary.json").write_text(json.dumps({
         "best_model": best_name,
-        "cv_macro_f1": float(table.iloc[0]["macro_f1_mean"]),
+        "cv_macro_f1": float(table.set_index("model").loc[best_name, "macro_f1_mean"]),
         "test_macro_f1": float(test_f1),
         "test_accuracy": float(test_acc),
         "n_train_val": int(len(dev)), "n_test": int(len(test)),

@@ -19,13 +19,13 @@ from sklearn.metrics import (ConfusionMatrixDisplay, classification_report,
                              f1_score)
 from sklearn.model_selection import StratifiedKFold, cross_val_predict
 
-from src.intent.train import DATA, REPORTS, SEED, candidates
+from src.intent.train import DATA, FINAL_MODEL, REPORTS, SEED, candidates
 
 warnings.filterwarnings("ignore", category=FutureWarning)
 
-BEST = "TF-IDF karakter + Logistic Regression"
-MIN_ACCURACY_ANSWERED = 0.85   # akurasi minimum pada pesan yang dijawab
-MIN_COVERAGE = 0.70            # minimal 70% pesan tetap dijawab otomatis
+BEST = FINAL_MODEL
+MIN_ACCURACY_ANSWERED = 0.95   # akurasi minimum pada pesan yang dijawab
+MIN_COVERAGE = 0.75            # minimal 75% pesan tetap dijawab otomatis
 
 
 def check_data(df, name):
