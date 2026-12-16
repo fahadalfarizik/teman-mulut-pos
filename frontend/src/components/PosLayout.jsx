@@ -11,6 +11,7 @@ import CartSidebar from './CartSidebar';
 import ProductSearch from './ProductSearch';
 import ProductCard from './ProductCard';
 import AiOrderModal from './AiOrderModal';
+import CheckoutPage from '../pages/CheckoutPage';
 
 import { PRODUCTS } from '../data/products';
 import { formatRupiah } from '../utils/formatRupiah';
@@ -26,6 +27,8 @@ export default function PosLayout() {
 
   const [isCartOpen, setIsCartOpen] =
     useState(false);
+  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+  const [orderNote, setOrderNote] = useState('');
 
   const cartDialogRef = useRef(null);
 
@@ -106,6 +109,19 @@ export default function PosLayout() {
     setIsAiModalOpen(true);
   };
 
+  const openCheckout = () => {
+    if (cart.length === 0) return;
+
+    setIsCartOpen(false);
+    setIsAiModalOpen(false);
+    setIsCheckoutOpen(true);
+  };
+
+  const closeCheckout = () => {
+    setIsCheckoutOpen(false);
+  };
+
+
   // Synchronize native dialog with React state.
   useEffect(() => {
     const dialog = cartDialogRef.current;
@@ -147,7 +163,20 @@ export default function PosLayout() {
     onDecrease: decreaseQty,
     onRemove: removeFromCart,
     onOpenAi: openAiModal,
+    onCheckout: openCheckout,
   };
+
+  if (isCheckoutOpen) {
+    return (
+      <CheckoutPage
+        cart={cart}
+        note={orderNote}
+        onNoteChange={setOrderNote}
+        onBack={closeCheckout}
+      />
+    );
+  }
+
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-[#F7F7F5]">

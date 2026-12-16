@@ -17,6 +17,7 @@ export default function CartSidebar({
   onDecrease,
   onRemove,
   onOpenAi,
+  onCheckout,
   onClose,
 }) {
   const totalItems = cart.reduce(
@@ -179,16 +180,20 @@ export default function CartSidebar({
 
         <button
           type="button"
-          disabled
-          className="flex min-h-12 w-full cursor-not-allowed items-center justify-center gap-2 rounded-lg bg-[#754536] px-4 py-3 text-sm font-semibold text-white opacity-50"
+          onClick={onCheckout}
+          disabled={cart.length === 0}
+          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#754536] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#5A2F21] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#754536] disabled:cursor-not-allowed disabled:opacity-50"
         >
           Bayar Sekarang
-          <ArrowRight size={18} />
+          <ArrowRight size={18} aria-hidden="true" />
         </button>
 
         <p className="text-center text-xs text-[#60666D]">
-          Pembayaran tersedia pada tahap checkout.
+          {cart.length === 0
+            ? 'Tambahkan produk untuk melanjutkan.'
+            : 'Periksa ringkasan pesanan sebelum pembayaran.'}
         </p>
+
       </div>
     </aside>
   );
