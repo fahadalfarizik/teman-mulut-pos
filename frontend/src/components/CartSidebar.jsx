@@ -1,43 +1,194 @@
+
+import {
+  ShoppingCart,
+  Sparkles,
+  Minus,
+  Plus,
+  Trash2,
+  X,
+  ArrowRight,
+} from 'lucide-react';
+
 import { formatRupiah } from '../utils/formatRupiah';
 
-export default function CartSidebar({ cart, onIncrease, onDecrease, onRemove }) {
-  const totalBayar = cart.reduce((total, item) => total + (item.price * item.qty), 0);
+export default function CartSidebar({
+  cart,
+  onIncrease,
+  onDecrease,
+  onRemove,
+  onOpenAi,
+  onClose,
+}) {
+  const totalItems = cart.reduce(
+    (total, item) => total + item.qty,
+    0
+  );
+
+  const totalBayar = cart.reduce(
+    (total, item) => total + item.price * item.qty,
+    0
+  );
 
   return (
-    <aside style={{ width: '350px', background: '#f8f9fa', borderLeft: '1px solid #ddd', display: 'flex', flexDirection: 'column' }}>
-      <div style={{ padding: '20px', borderBottom: '1px solid #ddd', background: 'white' }}>
-        <h2 style={{ margin: 0 }}>Keranjang</h2>
+    <aside
+      aria-label="Keranjang belanja"
+      className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border border-[#DCE1E5] bg-white"
+    >
+      {/* Cart header */}
+      <div className="shrink-0 border-b border-[#DCE1E5] p-4">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-bold text-[#25282B]">
+              Keranjang
+            </h2>
+
+            <p className="mt-1 text-xs text-[#60666D]">
+              {totalItems} item pesanan
+            </p>
+          </div>
+
+          {onClose ? (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Tutup keranjang"
+              className="flex size-11 items-center justify-center rounded-lg text-[#60666D] hover:bg-[#F5E5E8]"
+            >
+              <X size={21} />
+            </button>
+          ) : (
+            <div className="flex size-11 items-center justify-center rounded-lg bg-[#F5E5E8] text-[#754536]">
+              <ShoppingCart size={21} />
+            </div>
+          )}
+        </div>
+
+        <button
+          type="button"
+          onClick={onOpenAi}
+          className="mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#F5E5E8] px-3 py-3 text-sm font-semibold text-[#754536] transition hover:bg-[#EED8DD]"
+        >
+          <Sparkles size={18} />
+          Impor dengan Teman AI
+        </button>
       </div>
 
-      <div style={{ flex: 1, overflowY: 'auto', padding: '20px' }}>
+      {/* Cart items */}
+      <div className="min-h-0 flex-1 overflow-y-auto p-4">
         {cart.length === 0 ? (
-          <p style={{ textAlign: 'center', color: '#7f8c8d' }}>Belum ada item.</p>
-        ) : (
-          cart.map((item) => (
-            <div key={item.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px', background: 'white', padding: '10px', borderRadius: '8px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
-              <div>
-                <h4 style={{ margin: '0 0 5px 0', fontSize: '14px' }}>{item.name}</h4>
-                <p style={{ margin: 0, fontSize: '12px', color: '#27ae60' }}>{formatRupiah(item.price)}</p>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <button onClick={() => onDecrease(item.id)} style={{ width: '25px', height: '25px', cursor: 'pointer' }}>-</button>
-                <span>{item.qty}</span>
-                <button onClick={() => onIncrease(item)} style={{ width: '25px', height: '25px', cursor: 'pointer' }}>+</button>
-                <button onClick={() => onRemove(item.id)} style={{ background: '#e74c3c', color: 'white', border: 'none', padding: '5px', borderRadius: '3px', cursor: 'pointer', fontSize: '10px' }}>Hapus</button>
-              </div>
+          <div className="flex min-h-48 flex-col items-center justify-center px-3 py-8 text-center">
+            <div className="mb-4 flex size-16 items-center justify-center rounded-full bg-[#F5E5E8] text-[#754536]">
+              <ShoppingCart size={30} strokeWidth={1.5} />
             </div>
-          ))
+
+            <h3 className="text-sm font-bold text-[#25282B]">
+              Keranjang masih kosong
+            </h3>
+
+            <p className="mt-2 max-w-56 text-xs leading-relaxed text-[#60666D]">
+              Pilih produk dari katalog atau impor pesanan
+              pelanggan menggunakan Teman AI.
+            </p>
+          </div>
+        ) : (
+          <ul className="space-y-3">
+            {cart.map((item) => (
+              <li
+                key={item.id}
+                className="rounded-lg border border-[#DCE1E5] p-3"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <h3 className="text-sm font-semibold leading-snug text-[#25282B]">
+                      {item.name}
+                    </h3>
+
+                    <p className="mt-1 text-xs text-[#60666D]">
+                      {item.variant}
+                    </p>
+
+                    <p className="mt-1 text-xs font-medium text-[#754536]">
+                      {formatRupiah(item.price)}
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => onRemove(item.id)}
+                    aria-label={`Hapus ${item.name} ${item.variant}`}
+                    className="flex size-11 shrink-0 items-center justify-center rounded-lg text-[#B42318] hover:bg-[#FDECEC]"
+                  >
+                    <Trash2 size={17} />
+                  </button>
+                </div>
+
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center rounded-lg border border-[#DCE1E5]">
+                    <button
+                      type="button"
+                      onClick={() => onDecrease(item.id)}
+                      aria-label={`Kurangi ${item.name} ${item.variant}`}
+                      className="flex size-11 items-center justify-center rounded-l-lg text-[#754536] hover:bg-[#F5E5E8]"
+                    >
+                      <Minus size={16} />
+                    </button>
+
+                    <span className="min-w-8 px-1 text-center text-sm font-semibold tabular-nums">
+                      {item.qty}
+                    </span>
+
+                    <button
+                      type="button"
+                      onClick={() => onIncrease(item)}
+                      aria-label={`Tambah ${item.name} ${item.variant}`}
+                      className="flex size-11 items-center justify-center rounded-r-lg text-[#754536] hover:bg-[#F5E5E8]"
+                    >
+                      <Plus size={16} />
+                    </button>
+                  </div>
+
+                  <span className="text-sm font-bold text-[#754536]">
+                    {formatRupiah(item.price * item.qty)}
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ul>
         )}
       </div>
 
-      <div style={{ padding: '20px', background: 'white', borderTop: '2px solid #ddd' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '15px', fontSize: '18px', fontWeight: 'bold' }}>
-          <span>Total:</span>
-          <span style={{ color: '#27ae60' }}>{formatRupiah(totalBayar)}</span>
+      {/* Order summary */}
+      <div className="shrink-0 space-y-3 border-t border-[#DCE1E5] bg-white p-4">
+        <div className="flex justify-between gap-3 text-sm text-[#60666D]">
+          <span>Subtotal</span>
+          <span>{formatRupiah(totalBayar)}</span>
         </div>
-        <button style={{ width: '100%', padding: '15px', background: '#2c3e50', color: 'white', border: 'none', borderRadius: '8px', fontSize: '16px', cursor: 'pointer', fontWeight: 'bold' }}>
+
+        <div
+          aria-live="polite"
+          className="flex items-center justify-between gap-3"
+        >
+          <span className="font-bold text-[#25282B]">
+            Total pembayaran
+          </span>
+
+          <span className="text-xl font-bold tabular-nums text-[#754536]">
+            {formatRupiah(totalBayar)}
+          </span>
+        </div>
+
+        <button
+          type="button"
+          disabled
+          className="flex min-h-12 w-full cursor-not-allowed items-center justify-center gap-2 rounded-lg bg-[#754536] px-4 py-3 text-sm font-semibold text-white opacity-50"
+        >
           Bayar Sekarang
+          <ArrowRight size={18} />
         </button>
+
+        <p className="text-center text-xs text-[#60666D]">
+          Pembayaran tersedia pada tahap checkout.
+        </p>
       </div>
     </aside>
   );
