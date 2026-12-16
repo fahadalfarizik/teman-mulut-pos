@@ -1,13 +1,27 @@
 
 import { useEffect, useState } from 'react'
+
 import Sidebar from './Sidebar'
 import Topbar from './Topbar'
 import MobileNavigation from './MobileNavigation'
 import { getNavigationItem } from './navigation'
+
 import PlaceholderPage from '../../pages/PlaceholderPage'
+import DashboardPage from '../../pages/DashboardPage'
+import ProductManagementPage from '../../pages/ProductManagementPage'
+
+const PRODUCT_PAGE_IDS = [
+  'products',
+  'product',
+  'produk',
+  'menu',
+  'catalog',
+  'catalogue',
+]
 
 export default function AppShell({ children }) {
   const [activePage, setActivePage] = useState('pos')
+
   const [mobileMenuOpen, setMobileMenuOpen] =
     useState(false)
 
@@ -32,10 +46,28 @@ export default function AppShell({ children }) {
     return () => {
       window.removeEventListener(
         'keydown',
-        handleEscape,
+        handleEscape
       )
     }
   }, [mobileMenuOpen])
+
+  const isPosPage = activePage === 'pos'
+  const isDashboardPage = activePage === 'dashboard'
+
+  /*
+    Mengakomodasi nama ID halaman Produk yang umum.
+    Judul navigasi juga diperiksa agar halaman Produk
+    tetap dapat dikenali bila ID-nya berbeda.
+  */
+  const isProductPage =
+    !isPosPage &&
+    !isDashboardPage &&
+    (
+      PRODUCT_PAGE_IDS.includes(activePage) ||
+      /produk|katalog|menu/i.test(
+        currentPage?.title ?? ''
+      )
+    )
 
   return (
     <div className="flex min-h-screen w-full bg-background text-text-primary">
@@ -57,23 +89,32 @@ export default function AppShell({ children }) {
           className="min-w-0 flex-1 pb-18 md:pb-0"
         >
           {/*
-            Keep POS mounted when navigating to a
-            placeholder so the existing local cart
-            state is preserved.
+            POS tetap mounted ketika pengguna
+            membuka Dashboard atau halaman Produk.
+            Cart dan state checkout tetap tersimpan
+            selama aplikasi belum direfresh.
           */}
-          <div
-            className={activePage === 'pos' ? '' : 'hidden'}
-          >
+          <div className={isPosPage ? '' : 'hidden'}>
             {children}
           </div>
 
-          {activePage !== 'pos' && (
-            <PlaceholderPage
-              title={currentPage.title}
-              description={currentPage.description}
-              onBack={() => navigate('pos')}
-            />
+          {isDashboardPage && (
+            <DashboardPage />
           )}
+
+          {isProductPage && (
+            <ProductManagementPage />
+          )}
+
+          {!isPosPage &&
+            !isDashboardPage &&
+            !isProductPage && (
+              <PlaceholderPage
+                title={currentPage.title}
+                description={currentPage.description}
+                onBack={() => navigate('pos')}
+              />
+            )}
         </main>
 
         <MobileNavigation
