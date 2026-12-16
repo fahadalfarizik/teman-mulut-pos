@@ -1,0 +1,4 @@
+# Install alongside requirements.txt (jangan menimpa dependensi model intent).
+google-genai
+python-dotenv
+pydantic>=2,<3
