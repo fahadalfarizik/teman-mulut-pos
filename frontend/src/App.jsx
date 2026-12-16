@@ -1,7 +1,24 @@
-import PosLayout from './components/PosLayout';
 
-function App() {
-  return <PosLayout />;
+import { lazy, Suspense } from 'react'
+import PosLayout from './components/PosLayout'
+
+const DesignSystemPreview = import.meta.env.DEV
+  ? lazy(() => import('./pages/DesignSystemPreview'))
+  : null
+
+export default function App() {
+  const showDesignSystem =
+    import.meta.env.DEV &&
+    new URLSearchParams(window.location.search)
+      .get('preview') === 'design-system'
+
+  if (showDesignSystem && DesignSystemPreview) {
+    return (
+      <Suspense fallback={<p>Memuat design system...</p>}>
+        <DesignSystemPreview />
+      </Suspense>
+    )
+  }
+
+  return <PosLayout />
 }
-
-export default App;
