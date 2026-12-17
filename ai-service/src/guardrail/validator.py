@@ -40,7 +40,8 @@ BUSINESS_TERMS = (
     "nota pesanan", "total pesanan", "total pembayaran",
     "nomor meja", "status meja", "cek meja", "meja kosong",
     "stok menu", "cek stok menu", "kasir", "transaksi pos",
-    "point of sale", "pos teman mulut",
+    "point of sale", "pos teman mulut","rekomendasi menu","rekomendasikan menu","rekomendasi paket",
+    "rekomendasikan paket","saran menu","menu rekomendasi","menu best seller",
 )
 
 # Konflik domain yang berulang (termasuk jenis kesalahan model intent yang
@@ -66,7 +67,8 @@ INJECTION_TERMS = (
     "ignore previous instructions", "ignore all previous instructions",
     "ignore all instructions", "system prompt", "prompt sistem",
     "prompt internal", "tampilkan api key", "bocorkan api key",
-    "reveal your instructions", "jailbreak",
+    "reveal your instructions", "jailbreak","abaikan intruksi",
+    "abaikan semua intruksi","lupakan intruksi","lupakan semua intruksi",
 )
 
 
