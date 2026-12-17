@@ -6,6 +6,7 @@ const notFound = (req, res, next) => {
 
 const errorHandler = (err, req, res, next) => {
   const statusCode = err.statusCode || 500;
+  if (statusCode === 500) console.error(err);
   res.status(statusCode).json({
     status: 'error',
     message: statusCode === 500 ? 'Terjadi kesalahan pada server' : err.message,
