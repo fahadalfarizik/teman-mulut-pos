@@ -6,9 +6,11 @@ import {
   useState,
 } from 'react'
 import {
+  AlertCircle,
   ArrowRight,
   PanelRightClose,
   PanelRightOpen,
+  RefreshCw,
   SearchX,
   ShoppingCart,
   Sparkles,
@@ -22,57 +24,180 @@ import AiOrderModal from './AiOrderModal'
 import CheckoutPage from '../pages/CheckoutPage'
 import TransactionSuccessPage from '../pages/TransactionSuccessPage'
 
-import { PRODUCTS } from '../data/products'
+import {
+  createTransaction,
+  fetchProducts,
+  getApiErrorMessage,
+} from '../services/api'
 import { formatRupiah } from '../utils/formatRupiah'
+
+function getCartIssues(cart, products) {
+  const issues = []
+
+  for (const item of cart) {
+    const current = products.find(
+      (product) => product.id === item.id
+    )
+
+    if (!current) {
+      issues.push(
+        `${item.name} (${item.variant}) tidak tersedia pada katalog terbaru.`
+      )
+      continue
+    }
+
+    if (item.price !== current.price) {
+      issues.push(
+        `Harga ${item.name} (${item.variant}) berubah dari ${formatRupiah(item.price)} menjadi ${formatRupiah(current.price)}.`
+      )
+    }
+
+    if (item.qty > current.stock) {
+      issues.push(
+        `Stok ${item.name} (${item.variant}) hanya ${current.stock}, tetapi keranjang berisi ${item.qty}.`
+      )
+    }
+  }
+
+  return issues
+}
 
 export default function PosLayout({
   onTransactionComplete,
   onRegisterAiImporter,
 }) {
-  // STATE POS
+  const [products, setProducts] = useState([])
+  const [productsLoading, setProductsLoading] =
+    useState(true)
+  const [productsError, setProductsError] =
+    useState('')
+  const [refreshKey, setRefreshKey] = useState(0)
+
   const [cart, setCart] = useState([])
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategory, setSelectedCategory] =
     useState('Semua')
-  const [isAiModalOpen, setIsAiModalOpen] = useState(false)
+  const [isAiModalOpen, setIsAiModalOpen] =
+    useState(false)
   const [isCartOpen, setIsCartOpen] = useState(false)
-  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false)
+  const [isCheckoutOpen, setIsCheckoutOpen] =
+    useState(false)
   const [orderNote, setOrderNote] = useState('')
   const [completedTransaction, setCompletedTransaction] =
     useState(null)
 
-  // STATE BARU: KERANJANG DESKTOP
-  // Berlaku selama aplikasi aktif, tanpa localStorage.
   const [isDesktopCartVisible, setIsDesktopCartVisible] =
     useState(true)
+  const [cartNotice, setCartNotice] = useState('')
+  const [checkoutChecking, setCheckoutChecking] =
+    useState(false)
 
   const cartDialogRef = useRef(null)
+  const checkoutLockRef = useRef(false)
+  const transactionLockRef = useRef(false)
+
+  // KATALOG POSTGRESQL
+  useEffect(() => {
+    let active = true
+
+    async function loadProducts() {
+      try {
+        const result = await fetchProducts()
+
+        if (!active) return
+
+        setProducts(result)
+        setProductsError('')
+      } catch (error) {
+        if (!active) return
+
+        setProducts([])
+        setProductsError(
+          getApiErrorMessage(error)
+        )
+      } finally {
+        if (active) {
+          setProductsLoading(false)
+        }
+      }
+    }
+
+    loadProducts()
+
+    return () => {
+      active = false
+    }
+  }, [refreshKey])
+
+  function refreshProducts() {
+    if (productsLoading || checkoutChecking) {
+      return
+    }
+
+    setProductsLoading(true)
+    setProductsError('')
+    setCartNotice('')
+    setRefreshKey((previous) => previous + 1)
+  }
 
   // KERANJANG
-  const addToCart = (product) => {
-    setCart((previousCart) => {
-      const existingItem = previousCart.find(
-        (item) => item.id === product.id
+  function addToCart(product) {
+    if (productsLoading || productsError) {
+      return
+    }
+
+    const current = products.find(
+      (item) => item.id === product.id
+    )
+
+    if (!current) {
+      setCartNotice(
+        'Produk tidak tersedia pada katalog backend.'
+      )
+      return
+    }
+
+    const existingQty =
+      cart.find((item) => item.id === current.id)
+        ?.qty ?? 0
+
+    if (existingQty >= current.stock) {
+      setCartNotice(
+        `Stok ${current.name} (${current.variant}) tidak mencukupi.`
+      )
+      return
+    }
+
+    setCartNotice('')
+
+    setCart((previous) => {
+      const existing = previous.find(
+        (item) => item.id === current.id
       )
 
-      if (existingItem) {
-        return previousCart.map((item) =>
-          item.id === product.id
-            ? { ...item, qty: item.qty + 1 }
+      if (existing) {
+        return previous.map((item) =>
+          item.id === current.id
+            ? {
+                ...current,
+                qty: item.qty + 1,
+              }
             : item
         )
       }
 
       return [
-        ...previousCart,
-        { ...product, qty: 1 },
+        ...previous,
+        { ...current, qty: 1 },
       ]
     })
   }
 
-  const decreaseQty = (id) => {
-    setCart((previousCart) =>
-      previousCart
+  function decreaseQty(id) {
+    setCartNotice('')
+
+    setCart((previous) =>
+      previous
         .map((item) =>
           item.id === id
             ? { ...item, qty: item.qty - 1 }
@@ -82,13 +207,14 @@ export default function PosLayout({
     )
   }
 
-  const removeFromCart = (id) => {
-    setCart((previousCart) =>
-      previousCart.filter((item) => item.id !== id)
+  function removeFromCart(id) {
+    setCartNotice('')
+
+    setCart((previous) =>
+      previous.filter((item) => item.id !== id)
     )
   }
 
-  // TOTAL KERANJANG
   const totalItems = cart.reduce(
     (sum, item) => sum + item.qty,
     0
@@ -99,117 +225,265 @@ export default function PosLayout({
     0
   )
 
-  // PENCARIAN DAN FILTER
-  const filteredProducts = PRODUCTS.filter((product) => {
-    const query = searchQuery.trim().toLowerCase()
+  const cartIssues =
+    !productsLoading && !productsError
+      ? getCartIssues(cart, products)
+      : []
 
-    const searchableText = [
-      product.name,
-      product.variant,
-      product.category,
-    ]
-      .join(' ')
-      .toLowerCase()
+  function synchronizeCart() {
+    if (productsLoading || productsError) {
+      return
+    }
 
-    const matchesSearch =
-      searchableText.includes(query)
+    setCart((previous) =>
+      previous.map((item) => {
+        const current = products.find(
+          (product) => product.id === item.id
+        )
 
-    const matchesCategory =
-      selectedCategory === 'Semua' ||
-      product.category === selectedCategory
+        return current
+          ? {
+              ...current,
+              qty: item.qty,
+            }
+          : item
+      })
+    )
 
-    return matchesSearch && matchesCategory
+    setCartNotice(
+      'Informasi harga dan stok diperbarui. Periksa kembali jumlah pesanan sebelum checkout.'
+    )
+  }
+
+  const visibleCart = cart.map((item) => {
+    const current = products.find(
+      (product) => product.id === item.id
+    )
+
+    return {
+      ...item,
+      stock:
+        !productsLoading && !productsError
+          ? current?.stock ?? 0
+          : 0,
+    }
   })
 
-  const resetFilters = () => {
+  // FILTER KATALOG
+  const filteredProducts = products.filter(
+    (product) => {
+      const query = searchQuery
+        .trim()
+        .toLowerCase()
+
+      const text = [
+        product.name,
+        product.variant,
+        product.category,
+      ]
+        .join(' ')
+        .toLowerCase()
+
+      return (
+        text.includes(query) &&
+        (
+          selectedCategory === 'Semua' ||
+          product.category === selectedCategory
+        )
+      )
+    }
+  )
+
+  function resetFilters() {
     setSearchQuery('')
     setSelectedCategory('Semua')
   }
 
   // TEMAN AI
-  const openAiModal = () => {
+  function openAiModal() {
     setIsCartOpen(false)
     setIsAiModalOpen(true)
   }
 
-  // Dipakai oleh modal POS dan halaman Teman AI.
-  const importReviewedOrder = useCallback((items) => {
-    if (!Array.isArray(items) || items.length === 0) {
-      return false
-    }
+  const importReviewedOrder = useCallback(
+    (items) => {
+      if (
+        productsLoading ||
+        productsError ||
+        !Array.isArray(items) ||
+        items.length === 0
+      ) {
+        setCartNotice(
+          'Katalog backend belum siap. Muat ulang produk terlebih dahulu.'
+        )
+        return false
+      }
 
-    const reviewedItems = items.map((entry) => ({
-      product: PRODUCTS.find(
-        (product) => product.id === entry.productId
-      ),
-      qty: entry.qty,
-    }))
+      const quantities = new Map()
 
-    const valid = reviewedItems.every(
-      (entry) =>
-        entry.product &&
-        Number.isInteger(entry.qty) &&
-        entry.qty >= 1 &&
-        entry.qty <= 99
-    )
+      for (const entry of items) {
+        if (
+          typeof entry.productId !== 'string' ||
+          !Number.isInteger(entry.qty) ||
+          entry.qty < 1 ||
+          entry.qty > 99
+        ) {
+          setCartNotice(
+            'Produk atau jumlah hasil impor AI tidak valid.'
+          )
+          return false
+        }
 
-    if (!valid) return false
+        quantities.set(
+          entry.productId,
+          (quantities.get(entry.productId) ?? 0) +
+            entry.qty
+        )
+      }
 
-    setCart((previousCart) => {
-      const updatedCart = [...previousCart]
+      const nextCart = [...cart]
 
-      reviewedItems.forEach(({ product, qty }) => {
-        const existingIndex = updatedCart.findIndex(
-          (item) => item.id === product.id
+      for (const [productId, qty] of quantities) {
+        const product = products.find(
+          (item) => item.id === productId
         )
 
+        if (!product) {
+          setCartNotice(
+            `SKU ${productId} tidak tersedia di backend.`
+          )
+          return false
+        }
+
+        const existingIndex = nextCart.findIndex(
+          (item) => item.id === productId
+        )
+
+        const existingQty =
+          existingIndex >= 0
+            ? nextCart[existingIndex].qty
+            : 0
+
+        if (existingQty + qty > product.stock) {
+          setCartNotice(
+            `Stok ${product.name} (${product.variant}) tidak mencukupi untuk impor AI.`
+          )
+          return false
+        }
+
         if (existingIndex >= 0) {
-          updatedCart[existingIndex] = {
-            ...updatedCart[existingIndex],
-            qty: updatedCart[existingIndex].qty + qty,
+          nextCart[existingIndex] = {
+            ...product,
+            qty: existingQty + qty,
           }
         } else {
-          updatedCart.push({ ...product, qty })
+          nextCart.push({
+            ...product,
+            qty,
+          })
         }
-      })
+      }
 
-      return updatedCart
-    })
+      setCart(nextCart)
+      setCartNotice('')
+      setIsAiModalOpen(false)
 
-    setIsAiModalOpen(false)
-    return true
-  }, [])
+      return true
+    },
+    [cart, products, productsLoading, productsError]
+  )
 
-  // Hubungkan impor dari halaman Teman AI.
   useEffect(() => {
-    if (typeof onRegisterAiImporter !== 'function') {
+    if (
+      typeof onRegisterAiImporter !== 'function'
+    ) {
       return
     }
 
-    return onRegisterAiImporter(importReviewedOrder)
-  }, [onRegisterAiImporter, importReviewedOrder])
+    return onRegisterAiImporter(
+      importReviewedOrder
+    )
+  }, [
+    onRegisterAiImporter,
+    importReviewedOrder,
+  ])
 
-  // CHECKOUT
-  const openCheckout = () => {
-    if (cart.length === 0) return
+  // PEMERIKSAAN SEBELUM MEMBUKA CHECKOUT
+  async function openCheckout() {
+    if (
+      checkoutLockRef.current ||
+      transactionLockRef.current ||
+      cart.length === 0 ||
+      productsLoading ||
+      productsError
+    ) {
+      return
+    }
 
-    setIsCartOpen(false)
-    setIsAiModalOpen(false)
-    setIsCheckoutOpen(true)
+    if (cartIssues.length > 0) {
+      setCartNotice(
+        'Periksa perubahan harga dan stok sebelum checkout.'
+      )
+      return
+    }
+
+    checkoutLockRef.current = true
+    setCheckoutChecking(true)
+    setCartNotice('')
+
+    try {
+      const latestProducts = await fetchProducts()
+      const latestIssues = getCartIssues(
+        cart,
+        latestProducts
+      )
+
+      setProducts(latestProducts)
+      setProductsError('')
+
+      if (latestIssues.length > 0) {
+        setCartNotice(
+          'Katalog berubah sejak terakhir dimuat. Periksa perubahan harga dan stok sebelum checkout.'
+        )
+        return
+      }
+
+      setIsCartOpen(false)
+      setIsAiModalOpen(false)
+      setIsCheckoutOpen(true)
+    } catch (error) {
+      setCartNotice(
+        `Checkout dibatalkan: ${getApiErrorMessage(error)}`
+      )
+    } finally {
+      checkoutLockRef.current = false
+      setCheckoutChecking(false)
+    }
   }
 
-  const closeCheckout = () => {
+  function closeCheckout() {
+    if (transactionLockRef.current) {
+      return
+    }
+
     setIsCheckoutOpen(false)
   }
 
-  // KONFIRMASI TRANSAKSI SIMULASI
-  const completeTransaction = (payment) => {
-    if (cart.length === 0 || totalBayar <= 0) {
+  // TRANSAKSI POSTGRESQL
+  async function completeTransaction(payment) {
+    if (transactionLockRef.current) {
       return
     }
 
-    if (!payment || payment.total !== totalBayar) {
-      return
+    if (
+      cart.length === 0 ||
+      totalBayar <= 0 ||
+      !payment ||
+      payment.total !== totalBayar
+    ) {
+      throw new Error(
+        'Data pesanan tidak valid. Periksa keranjang sebelum melanjutkan.'
+      )
     }
 
     const validCash =
@@ -224,51 +498,168 @@ export default function PosLayout({
       payment.qrisVerified === true
 
     if (!validCash && !validQris) {
-      return
+      throw new Error(
+        'Konfirmasi pembayaran belum valid.'
+      )
     }
 
-    const confirmedAt = new Date()
+    transactionLockRef.current = true
 
-    const transaction = {
-      id: `DEMO-${confirmedAt.getTime()}`,
-      createdAt: confirmedAt.toISOString(),
+    try {
+      let saved
 
-      items: cart.map((item) => ({
-        id: item.id,
-        name: item.name,
-        variant: item.variant,
-        category: item.category,
-        price: item.price,
-        qty: item.qty,
-      })),
+      // Hanya kegagalan request API yang ditangani
+      // sebagai kegagalan atau ketidakpastian backend.
+      try {
+        saved = await createTransaction(
+          cart,
+          payment.method
+        )
+      } catch (error) {
+        const status = error?.response?.status
 
-      note: orderNote,
-      total: totalBayar,
-      payment: { ...payment },
+        // Penolakan eksplisit dari backend.
+        if (
+          status >= 400 &&
+          status < 500 &&
+          status !== 408
+        ) {
+          throw new Error(
+            getApiErrorMessage(error),
+            { cause: error }
+          )
+        }
+
+        // Timeout, koneksi putus, HTTP 5xx, atau
+        // respons tidak valid: hasil belum pasti.
+        const uncertainError = new Error(
+          'Status penyimpanan transaksi belum dapat dipastikan. Jangan kirim ulang pesanan ini sebelum memeriksa riwayat PostgreSQL.',
+          { cause: error }
+        )
+
+        uncertainError.transactionOutcomeUnknown = true
+        throw uncertainError
+      }
+
+      const responseValid =
+        typeof saved?.id === 'string' &&
+        saved.id.trim().length > 0 &&
+        typeof saved.createdAt === 'string' &&
+        Number.isSafeInteger(saved.total) &&
+        saved.total > 0 &&
+        Array.isArray(saved.items) &&
+        saved.items.length === cart.length &&
+        saved.items.every(
+          (item) =>
+            typeof item.sku === 'string' &&
+            typeof item.name === 'string' &&
+            Number.isSafeInteger(item.qty) &&
+            item.qty > 0 &&
+            Number.isSafeInteger(item.price) &&
+            item.price >= 0 &&
+            Number.isSafeInteger(item.subtotal)
+        ) &&
+        saved.payment?.method === payment.method &&
+        saved.payment?.status === 'paid'
+
+      if (!responseValid) {
+        const uncertainError = new Error(
+          'Backend merespons, tetapi rincian transaksi tidak lengkap. Periksa riwayat PostgreSQL sebelum mencoba kembali.'
+        )
+
+        uncertainError.transactionOutcomeUnknown = true
+        throw uncertainError
+      }
+
+      // Semua nilai resmi diambil dari respons API.
+      const transaction = {
+        id: saved.id,
+        createdAt: saved.createdAt,
+        items: saved.items.map((item) => {
+          const original = cart.find(
+            (entry) => entry.id === item.sku
+          )
+
+          return {
+            id: item.sku,
+            sku: item.sku,
+            name: item.name,
+            variant: item.variant,
+            category: original?.category ?? '',
+            price: item.price,
+            qty: item.qty,
+            subtotal: item.subtotal,
+          }
+        }),
+        total: saved.total,
+        payment: {
+          method: saved.payment.method,
+          status: saved.payment.status,
+
+          // Informasi lokal, belum disimpan di DB.
+          cashReceived:
+            payment.method === 'cash'
+              ? payment.cashReceived
+              : null,
+
+          change:
+            payment.method === 'cash'
+              ? payment.cashReceived - saved.total
+              : null,
+
+          qrisVerified:
+            payment.method === 'qris'
+              ? payment.qrisVerified
+              : false,
+        },
+        channel: saved.channel,
+        note: '',
+        noteNotSaved: orderNote.trim().length > 0,
+        priceChanged: saved.total !== totalBayar,
+      }
+
+      // Mulai dari sini transaksi SUDAH sukses
+      // di backend. Jangan masukkan pembaruan UI
+      // ke dalam catch request API.
+      setCompletedTransaction(transaction)
+      setCart([])
+      setOrderNote('')
+      setIsCheckoutOpen(false)
+      setIsCartOpen(false)
+      setCartNotice('')
+
+      // Kegagalan pembaruan riwayat sesi tidak boleh
+      // mengubah status transaksi PostgreSQL.
+      if (
+        typeof onTransactionComplete === 'function'
+      ) {
+        try {
+          onTransactionComplete(transaction)
+        } catch (error) {
+          console.error(
+            'Transaksi tersimpan, tetapi riwayat sesi gagal diperbarui:',
+            error
+          )
+        }
+      }
+    } finally {
+      transactionLockRef.current = false
     }
-
-    setCompletedTransaction(transaction)
-
-    if (typeof onTransactionComplete === 'function') {
-      onTransactionComplete(transaction)
-    }
-
-    setCart([])
-    setOrderNote('')
-    setIsCheckoutOpen(false)
-    setIsCartOpen(false)
   }
 
-  // TRANSAKSI BARU
-  const startNewTransaction = () => {
+
+  function startNewTransaction() {
     setCompletedTransaction(null)
     setCart([])
+    setCartNotice('')
     setOrderNote('')
     setSearchQuery('')
     setSelectedCategory('Semua')
     setIsCheckoutOpen(false)
     setIsCartOpen(false)
     setIsAiModalOpen(false)
+
+    refreshProducts()
   }
 
   // DIALOG KERANJANG MOBILE DAN TABLET
@@ -308,13 +699,14 @@ export default function PosLayout({
     }
   }, [])
 
-  // KERANJANG DESKTOP
-  const toggleDesktopCart = () => {
-    setIsDesktopCartVisible((previous) => !previous)
+  function toggleDesktopCart() {
+    setIsDesktopCartVisible(
+      (previous) => !previous
+    )
   }
 
   const cartProps = {
-    cart,
+    cart: visibleCart,
     onIncrease: addToCart,
     onDecrease: decreaseQty,
     onRemove: removeFromCart,
@@ -322,7 +714,6 @@ export default function PosLayout({
     onCheckout: openCheckout,
   }
 
-  // HALAMAN TRANSAKSI SUKSES
   if (completedTransaction) {
     return (
       <TransactionSuccessPage
@@ -332,7 +723,6 @@ export default function PosLayout({
     )
   }
 
-  // HALAMAN CHECKOUT
   if (isCheckoutOpen) {
     return (
       <CheckoutPage
@@ -345,7 +735,6 @@ export default function PosLayout({
     )
   }
 
-  // HALAMAN POS
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-background">
       <div
@@ -355,7 +744,6 @@ export default function PosLayout({
             : 'xl:grid-cols-1'
         }`}
       >
-        {/* KATALOG PRODUK */}
         <section
           aria-label="Katalog produk"
           className="flex min-h-0 min-w-0 flex-col gap-4"
@@ -367,12 +755,27 @@ export default function PosLayout({
               </h2>
 
               <p className="mt-1 text-sm text-text-secondary">
-                Pilih menu untuk membuat pesanan.
+                Produk dan stok dari backend PostgreSQL.
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              {/* TOMBOL TEMAN AI MOBILE DAN TABLET */}
+              <button
+                type="button"
+                onClick={refreshProducts}
+                disabled={
+                  productsLoading ||
+                  checkoutChecking
+                }
+                className="flex min-h-11 items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-sm font-semibold text-primary transition hover:border-primary disabled:opacity-50"
+              >
+                <RefreshCw
+                  size={17}
+                  aria-hidden="true"
+                />
+                Muat Ulang
+              </button>
+
               <button
                 type="button"
                 onClick={openAiModal}
@@ -385,7 +788,6 @@ export default function PosLayout({
                 Teman AI
               </button>
 
-              {/* TOMBOL BARU: TOGGLE KERANJANG DESKTOP */}
               <button
                 type="button"
                 onClick={toggleDesktopCart}
@@ -408,6 +810,7 @@ export default function PosLayout({
                       aria-hidden="true"
                     />
                     Tampilkan Keranjang
+
                     {totalItems > 0 && (
                       <span className="rounded-full bg-primary-soft px-2 py-0.5 text-xs font-bold text-primary">
                         {totalItems}
@@ -419,7 +822,106 @@ export default function PosLayout({
             </div>
           </div>
 
-          {/* PENCARIAN DAN FILTER */}
+          {cartNotice && (
+            <div
+              role="alert"
+              className="flex items-start gap-2 rounded-lg border border-warning bg-surface p-3 text-sm text-text-primary"
+            >
+              <AlertCircle
+                size={18}
+                className="shrink-0 text-warning"
+                aria-hidden="true"
+              />
+              {cartNotice}
+            </div>
+          )}
+
+          {productsError && (
+            <div
+              role="alert"
+              className="rounded-xl border border-danger bg-surface p-4"
+            >
+              <div className="flex items-start gap-3">
+                <AlertCircle
+                  size={20}
+                  className="shrink-0 text-danger"
+                  aria-hidden="true"
+                />
+
+                <div>
+                  <h3 className="font-bold text-text-primary">
+                    Gagal memuat katalog
+                  </h3>
+
+                  <p className="mt-1 text-sm text-text-secondary">
+                    {productsError}
+                  </p>
+
+                  <p className="mt-2 text-xs text-text-secondary">
+                    Data demo tidak digunakan sebagai pengganti backend.
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {cartIssues.length > 0 && (
+            <div
+              role="alert"
+              className="space-y-3 rounded-xl border border-warning bg-surface p-4"
+            >
+              <div className="flex items-start gap-2">
+                <AlertCircle
+                  size={20}
+                  className="shrink-0 text-warning"
+                  aria-hidden="true"
+                />
+
+                <div>
+                  <h3 className="font-bold text-text-primary">
+                    Keranjang perlu diperiksa
+                  </h3>
+
+                  <p className="mt-1 text-xs text-text-secondary">
+                    Ada perbedaan antara keranjang dan
+                    katalog PostgreSQL terbaru.
+                  </p>
+                </div>
+              </div>
+
+              <ul className="list-disc space-y-1 pl-5 text-xs leading-relaxed text-text-secondary">
+                {cartIssues.map((issue) => (
+                  <li key={issue}>{issue}</li>
+                ))}
+              </ul>
+
+              <button
+                type="button"
+                onClick={synchronizeCart}
+                className="min-h-11 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary"
+              >
+                Perbarui Informasi Keranjang
+              </button>
+
+              <p className="text-xs text-text-secondary">
+                Jumlah pesanan tidak dikurangi
+                secara otomatis. Jika stok tidak
+                cukup, kurangi jumlah atau hapus
+                produk dari keranjang.
+              </p>
+            </div>
+          )}
+
+          {checkoutChecking && (
+            <p
+              role="status"
+              className="rounded-lg bg-primary-soft p-3 text-sm font-medium text-primary"
+            >
+              Memeriksa stok dan harga terbaru
+              sebelum checkout...
+            </p>
+          )}
+
           <ProductSearch
             searchQuery={searchQuery}
             setSearchQuery={setSearchQuery}
@@ -432,16 +934,36 @@ export default function PosLayout({
               aria-live="polite"
               className="text-xs font-medium text-text-secondary"
             >
-              {filteredProducts.length} produk ditemukan
+              {productsLoading
+                ? 'Memuat katalog dari server...'
+                : productsError
+                  ? 'Katalog tidak tersedia'
+                  : `${filteredProducts.length} produk ditemukan`}
             </p>
 
             <span className="text-xs text-text-secondary">
-              Katalog menu
+              Katalog PostgreSQL
             </span>
           </div>
 
-          {/* GRID PRODUK */}
-          {filteredProducts.length > 0 ? (
+          {productsLoading ? (
+            <div
+              role="status"
+              className="flex min-h-64 items-center justify-center rounded-xl border border-border bg-surface p-6 text-sm text-text-secondary"
+            >
+              Mengambil data produk dari backend...
+            </div>
+          ) : productsError ? (
+            <div className="flex min-h-48 items-center justify-center rounded-xl border border-border bg-surface p-6">
+              <button
+                type="button"
+                onClick={refreshProducts}
+                className="min-h-11 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary"
+              >
+                Coba Lagi
+              </button>
+            </div>
+          ) : filteredProducts.length > 0 ? (
             <div
               className={`grid min-w-0 grid-cols-2 content-start gap-3 sm:grid-cols-3 lg:grid-cols-4 ${
                 isDesktopCartVisible
@@ -485,7 +1007,6 @@ export default function PosLayout({
           )}
         </section>
 
-        {/* KERANJANG DESKTOP */}
         <aside
           id="desktop-cart-panel"
           aria-label="Panel keranjang desktop"
@@ -500,7 +1021,6 @@ export default function PosLayout({
           </div>
         </aside>
 
-        {/* KERANJANG MOBILE DAN TABLET */}
         <div className="sticky bottom-0 z-10 min-w-0 self-end rounded-xl border border-border bg-surface p-3 shadow-lg xl:hidden">
           <button
             type="button"
@@ -539,14 +1059,15 @@ export default function PosLayout({
         </div>
       </div>
 
-      {/* DIALOG KERANJANG MOBILE DAN TABLET */}
       <dialog
         ref={cartDialogRef}
         aria-label="Keranjang pesanan"
         onCancel={() => setIsCartOpen(false)}
         onClose={() => setIsCartOpen(false)}
         onClick={(event) => {
-          if (event.target === event.currentTarget) {
+          if (
+            event.target === event.currentTarget
+          ) {
             setIsCartOpen(false)
           }
         }}
@@ -560,7 +1081,6 @@ export default function PosLayout({
         </div>
       </dialog>
 
-      {/* MODAL TEMAN AI DI POS */}
       {isAiModalOpen && (
         <AiOrderModal
           onClose={() => setIsAiModalOpen(false)}

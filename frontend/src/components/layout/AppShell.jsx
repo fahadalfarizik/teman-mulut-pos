@@ -19,6 +19,10 @@ import TransactionHistoryPage from '../../pages/TransactionHistoryPage'
 import AnalyticsPage from '../../pages/AnalyticsPage'
 import AiAssistantPage from '../../pages/AiAssistantPage'
 import SettingsPage from '../../pages/SettingsPage'
+import {
+  fetchTransactions,
+  getApiErrorMessage,
+} from '../../services/api'
 
 export default function AppShell({ children }) {
   const [activePage, setActivePage] = useState('pos')
@@ -27,6 +31,57 @@ export default function AppShell({ children }) {
   // Transaksi demo disimpan selama sesi React aktif.
   const [sessionTransactions, setSessionTransactions] =
     useState([])
+  const [backendTransactions, setBackendTransactions] =
+    useState([])
+  const [historyLoading, setHistoryLoading] =
+    useState(false)
+  const [historyError, setHistoryError] =
+    useState('')
+  const [historyReload, setHistoryReload] =
+    useState(0)
+
+  useEffect(() => {
+    if (
+      activePage !== 'transactions' &&
+      activePage !== 'analytics' &&
+      activePage !== 'dashboard'
+    ) {
+      return
+    }
+
+    let cancelled = false
+
+    async function loadHistory() {
+      setHistoryLoading(true)
+      setHistoryError('')
+
+      try {
+        const data = await fetchTransactions()
+
+        if (!cancelled) {
+          setBackendTransactions(data)
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setBackendTransactions([])
+          setHistoryError(
+            getApiErrorMessage(error)
+          )
+        }
+      } finally {
+        if (!cancelled) {
+          setHistoryLoading(false)
+        }
+      }
+    }
+
+    loadHistory()
+
+    return () => {
+      cancelled = true
+    }
+  }, [activePage, historyReload])
+
 
   // Penghubung impor hasil Teman AI ke keranjang POS.
   const [aiImporter, setAiImporter] = useState(null)
@@ -170,7 +225,14 @@ export default function AppShell({ children }) {
 
           {/* DASHBOARD */}
           {isDashboardPage && (
-            <DashboardPage />
+            <DashboardPage
+              transactions={backendTransactions}
+              loading={historyLoading}
+              error={historyError}
+              onRetry={() =>
+                setHistoryReload((value) => value + 1)
+              }
+            />
           )}
 
           {/* PRODUK */}
@@ -181,14 +243,24 @@ export default function AppShell({ children }) {
           {/* RIWAYAT TRANSAKSI */}
           {isTransactionPage && (
             <TransactionHistoryPage
-              transactions={sessionTransactions}
+              transactions={backendTransactions}
+              loading={historyLoading}
+              error={historyError}
+              onRetry={() =>
+                setHistoryReload((value) => value + 1)
+              }
             />
           )}
 
           {/* ANALITIK */}
           {isAnalyticsPage && (
             <AnalyticsPage
-              transactions={sessionTransactions}
+              transactions={backendTransactions}
+              loading={historyLoading}
+              error={historyError}
+              onRetry={() =>
+                setHistoryReload((value) => value + 1)
+              }
             />
           )}
 

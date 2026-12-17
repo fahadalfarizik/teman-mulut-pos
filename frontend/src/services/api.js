@@ -1,7 +1,110 @@
-import axios from 'axios';
+
+import axios from 'axios'
 
 const api = axios.create({
-  baseURL: 'http://localhost:5000/api',
-});
+  baseURL:
+    import.meta.env.VITE_API_BASE_URL ||
+    'http://localhost:5000/api',
+  timeout: 10000,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+})
 
-export default api;
+
+export function getApiErrorMessage(error) {
+  if (
+    error?.code === 'ECONNABORTED' ||
+    error?.code === 'ETIMEDOUT'
+  ) {
+    return 'Server terlalu lama merespons. Periksa koneksi backend.'
+  }
+
+  const backendMessage = error?.response?.data?.message
+
+  if (
+    typeof backendMessage === 'string' &&
+    backendMessage.trim()
+  ) {
+    return backendMessage
+  }
+
+  if (error?.isAxiosError) {
+    if (!error.response) {
+      return 'Tidak dapat terhubung ke backend. Pastikan server Express dan PostgreSQL berjalan.'
+    }
+
+    return 'Terjadi kesalahan saat menghubungi server.'
+  }
+
+  if (
+    error instanceof Error &&
+    error.message.trim()
+  ) {
+    return error.message
+  }
+
+  return 'Terjadi kesalahan yang tidak diketahui.'
+}
+
+
+export async function fetchProducts() {
+  const response = await api.get('/products')
+
+  if (
+    response.data?.status !== 'success' ||
+    !Array.isArray(response.data.data)
+  ) {
+    throw new Error('Format data produk dari backend tidak valid.')
+  }
+
+  return response.data.data.map((product) => ({
+    id: product.sku,
+    sku: product.sku,
+    name: product.name,
+    variant: product.variant,
+    category: product.category,
+    price: product.price,
+    stock: product.stock,
+    image: null,
+  }))
+}
+
+export async function fetchTransactions() {
+  const response = await api.get('/transactions')
+
+  if (
+    response.data?.status !== 'success' ||
+    !Array.isArray(response.data.data)
+  ) {
+    throw new Error('Format riwayat transaksi dari backend tidak valid.')
+  }
+
+  return response.data.data
+}
+
+export async function createTransaction(items, method) {
+  const payload = {
+    items: items.map((item) => ({
+      sku: item.sku || item.id,
+      qty: item.qty,
+    })),
+    payment: {
+      method,
+    },
+    channel: 'offline',
+  }
+
+  const response = await api.post('/transactions', payload)
+
+  if (
+    response.data?.status !== 'success' ||
+    !response.data.data?.id
+  ) {
+    throw new Error('Respons transaksi dari backend tidak valid.')
+  }
+
+  return response.data.data
+}
+
+export default api

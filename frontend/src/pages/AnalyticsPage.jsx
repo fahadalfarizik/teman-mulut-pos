@@ -7,9 +7,11 @@ import {
   CalendarDays,
   ChartNoAxesCombined,
   Database,
+  LoaderCircle,
   Package,
   QrCode,
   ReceiptText,
+  RotateCcw,
   ShoppingBag,
   Wallet,
 } from 'lucide-react'
@@ -23,10 +25,20 @@ function getLocalDateKey(value) {
     return 'unknown'
   }
 
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(date)
+
+  const part = (type) =>
+    parts.find((item) => item.type === type)?.value ?? ''
+
   return [
-    date.getFullYear(),
-    String(date.getMonth() + 1).padStart(2, '0'),
-    String(date.getDate()).padStart(2, '0'),
+    part('year'),
+    part('month'),
+    part('day'),
   ].join('-')
 }
 
@@ -36,7 +48,6 @@ function formatDateKey(key) {
   }
 
   const [year, month, day] = key.split('-').map(Number)
-
   const date = new Date(year, month - 1, day)
 
   return new Intl.DateTimeFormat('id-ID', {
@@ -74,6 +85,7 @@ function calculateAnalytics(transactions) {
 
   source.forEach((transaction) => {
     const amount = Number(transaction.total) || 0
+
     totalValue += amount
 
     const method = transaction.payment?.method
@@ -83,7 +95,9 @@ function calculateAnalytics(transactions) {
       paymentMap[method].total += amount
     }
 
-    const dateKey = getLocalDateKey(transaction.createdAt)
+    const dateKey = getLocalDateKey(
+      transaction.createdAt
+    )
 
     const currentDay = dailyMap.get(dateKey) ?? {
       dateKey,
@@ -106,21 +120,26 @@ function calculateAnalytics(transactions) {
 
       if (qty <= 0) return
 
+      const sku = item.sku || item.id
+
+      if (!sku) return
+
       totalItems += qty
 
-      const existing = productMap.get(item.id) ?? {
-        id: item.id,
+      const existing = productMap.get(sku) ?? {
+        id: sku,
         name: item.name,
         variant: item.variant,
-        category: item.category,
+        category: item.category || '',
         qty: 0,
         total: 0,
       }
 
       existing.qty += qty
-      existing.total += price * qty
+      existing.total +=
+        Number(item.subtotal) || price * qty
 
-      productMap.set(item.id, existing)
+      productMap.set(sku, existing)
     })
   })
 
@@ -223,10 +242,13 @@ function EmptyState({ message }) {
   )
 }
 
-function PaymentOverview({ payments, transactionCount }) {
+function PaymentOverview({
+  payments,
+  transactionCount,
+}) {
   if (transactionCount === 0) {
     return (
-      <EmptyState message="Selesaikan transaksi simulasi melalui POS untuk melihat distribusi metode pembayaran." />
+      <EmptyState message="Belum ada transaksi tersimpan untuk menghitung distribusi pembayaran." />
     )
   }
 
@@ -241,7 +263,10 @@ function PaymentOverview({ payments, transactionCount }) {
           : QrCode
 
         return (
-          <div key={payment.method} className="space-y-3">
+          <div
+            key={payment.method}
+            className="space-y-3"
+          >
             <div className="flex items-center justify-between gap-3">
               <div className="flex min-w-0 items-center gap-2">
                 <Icon
@@ -270,12 +295,16 @@ function PaymentOverview({ payments, transactionCount }) {
             >
               <div
                 className="h-full rounded-full bg-primary transition-[width]"
-                style={{ width: `${percentage}%` }}
+                style={{
+                  width: `${percentage}%`,
+                }}
               />
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-text-secondary">
-              <span>{payment.count} transaksi</span>
+              <span>
+                {payment.count} transaksi
+              </span>
 
               <span className="font-semibold text-text-primary">
                 {formatRupiah(payment.total)}
@@ -286,10 +315,10 @@ function PaymentOverview({ payments, transactionCount }) {
       })}
 
       <p className="border-t border-border pt-4 text-xs leading-relaxed text-text-secondary">
-        Persentase berdasarkan jumlah transaksi
-        simulasi, bukan nominal uang.
-        QRIS Manual belum diverifikasi
-        melalui penyedia pembayaran.
+        Persentase dihitung berdasarkan jumlah
+        transaksi tersimpan, bukan nominal uang.
+        Pembayaran QRIS masih dikonfirmasi
+        secara manual oleh kasir.
       </p>
     </div>
   )
@@ -298,7 +327,7 @@ function PaymentOverview({ payments, transactionCount }) {
 function TopProducts({ products }) {
   if (products.length === 0) {
     return (
-      <EmptyState message="Belum ada produk terjual dalam transaksi simulasi sesi ini." />
+      <EmptyState message="Belum ada produk terjual dalam transaksi yang dikembalikan backend." />
     )
   }
 
@@ -312,7 +341,10 @@ function TopProducts({ products }) {
           (product.qty / highestQty) * 100
 
         return (
-          <div key={product.id} className="space-y-2">
+          <div
+            key={product.id}
+            className="space-y-2"
+          >
             <div className="flex items-start gap-3">
               <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-xs font-bold text-primary">
                 {index + 1}
@@ -324,7 +356,11 @@ function TopProducts({ products }) {
                 </p>
 
                 <p className="mt-1 text-xs text-text-secondary">
-                  {product.variant} · {product.category}
+                  {product.variant || 'Varian tidak tersedia'}
+                </p>
+
+                <p className="mt-1 break-all text-xs text-text-secondary">
+                  SKU: {product.id}
                 </p>
               </div>
 
@@ -336,20 +372,23 @@ function TopProducts({ products }) {
             <div className="ml-11 h-2 overflow-hidden rounded-full bg-background">
               <div
                 className="h-full rounded-full bg-primary"
-                style={{ width: `${percentage}%` }}
+                style={{
+                  width: `${percentage}%`,
+                }}
               />
             </div>
 
             <p className="ml-11 text-xs text-text-secondary">
-              Nilai simulasi: {formatRupiah(product.total)}
+              Nilai transaksi:{' '}
+              {formatRupiah(product.total)}
             </p>
           </div>
         )
       })}
 
       <p className="border-t border-border pt-4 text-xs leading-relaxed text-text-secondary">
-        Peringkat berdasarkan jumlah unit SKU
-        pada transaksi simulasi sesi ini.
+        Peringkat berdasarkan jumlah unit yang
+        terjual per SKU dari data PostgreSQL.
       </p>
     </div>
   )
@@ -358,7 +397,7 @@ function TopProducts({ products }) {
 function DailySales({ daily }) {
   if (daily.length === 0) {
     return (
-      <EmptyState message="Belum ada transaksi simulasi untuk ditampilkan dalam ringkasan per tanggal." />
+      <EmptyState message="Belum ada transaksi tersimpan untuk ditampilkan berdasarkan tanggal." />
     )
   }
 
@@ -374,7 +413,10 @@ function DailySales({ daily }) {
           (day.total / highestTotal) * 100
 
         return (
-          <div key={day.dateKey} className="space-y-2">
+          <div
+            key={day.dateKey}
+            className="space-y-2"
+          >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <CalendarDays
@@ -395,7 +437,7 @@ function DailySales({ daily }) {
 
             <div
               role="meter"
-              aria-label={`Nilai transaksi simulasi ${formatDateKey(day.dateKey)}`}
+              aria-label={`Nilai transaksi ${formatDateKey(day.dateKey)}`}
               aria-valuemin={0}
               aria-valuemax={highestTotal}
               aria-valuenow={day.total}
@@ -403,21 +445,22 @@ function DailySales({ daily }) {
             >
               <div
                 className="h-full rounded-full bg-primary"
-                style={{ width: `${percentage}%` }}
+                style={{
+                  width: `${percentage}%`,
+                }}
               />
             </div>
 
             <p className="text-xs text-text-secondary">
-              {day.count} transaksi simulasi
+              {day.count} transaksi
             </p>
           </div>
         )
       })}
 
       <p className="border-t border-border pt-4 text-xs leading-relaxed text-text-secondary">
-        Ringkasan dikelompokkan berdasarkan
-        tanggal lokal browser. Data hanya
-        mencakup transaksi pada sesi halaman ini.
+        Transaksi dikelompokkan berdasarkan
+        tanggal WIB (Asia/Jakarta).
       </p>
     </div>
   )
@@ -425,6 +468,9 @@ function DailySales({ daily }) {
 
 export default function AnalyticsPage({
   transactions = [],
+  loading = false,
+  error = '',
+  onRetry,
 }) {
   const analytics = useMemo(
     () => calculateAnalytics(transactions),
@@ -451,17 +497,17 @@ export default function AnalyticsPage({
         </h1>
 
         <p className="max-w-2xl text-sm leading-relaxed text-text-secondary">
-          Analisis transaksi simulasi yang
-          dilakukan selama aplikasi terbuka.
+          Analisis transaksi yang telah tersimpan
+          pada backend Express dan PostgreSQL.
         </p>
       </header>
 
-      {/* SOURCE NOTICE */}
+      {/* SUMBER DATA */}
       <div
         role="status"
         className="flex items-start gap-3 rounded-xl border border-border bg-primary-soft p-4"
       >
-        <AlertCircle
+        <Database
           size={20}
           className="mt-0.5 shrink-0 text-primary"
           aria-hidden="true"
@@ -469,125 +515,201 @@ export default function AnalyticsPage({
 
         <div className="space-y-1">
           <p className="text-sm font-semibold text-primary">
-            Analitik simulasi — bukan laporan penjualan resmi
+            Sumber data: PostgreSQL
           </p>
 
           <p className="text-xs leading-relaxed text-primary">
-            Semua metrik dihitung dari riwayat
-            sementara di React. Data tidak
-            disimpan ke database dan akan hilang
-            setelah browser di-refresh.
+            Metrik dihitung dari respons endpoint
+            GET /api/transactions.
+            Data yang ditampilkan mengikuti
+            database yang dikonfigurasi pada backend.
+            Status QRIS belum diverifikasi otomatis
+            oleh penyedia pembayaran.
           </p>
         </div>
       </div>
 
-      {/* SUMMARY METRICS */}
-      <section
-        aria-label="Metrik analitik sesi"
-        className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
-      >
-        <MetricCard
-          title="Nilai Transaksi Simulasi"
-          value={
-            hasTransactions
-              ? formatRupiah(analytics.totalValue)
-              : '—'
-          }
-          description="Bukan omzet usaha aktual."
-          icon={Wallet}
-        />
-
-        <MetricCard
-          title="Jumlah Transaksi"
-          value={String(analytics.transactionCount)}
-          description="Transaksi selama sesi halaman."
-          icon={ReceiptText}
-        />
-
-        <MetricCard
-          title="Rata-rata Transaksi"
-          value={
-            hasTransactions
-              ? formatRupiah(
-                  Math.round(analytics.averageValue)
-                )
-              : '—'
-          }
-          description="Rata-rata nominal per transaksi simulasi."
-          icon={BarChart3}
-        />
-
-        <MetricCard
-          title="Total Item Terjual"
-          value={
-            hasTransactions
-              ? String(analytics.totalItems)
-              : '—'
-          }
-          description="Jumlah unit pada transaksi simulasi."
-          icon={ShoppingBag}
-        />
-      </section>
-
-      {/* PAYMENT & PRODUCT ANALYTICS */}
-      <div className="grid gap-4 xl:grid-cols-2">
-        <SectionCard
-          title="Metode Pembayaran"
-          description="Distribusi transaksi menurut metode pembayaran."
-          icon={Banknote}
+      {/* LOADING */}
+      {loading ? (
+        <div
+          role="status"
+          className="flex min-h-72 flex-col items-center justify-center gap-3 rounded-xl border border-border bg-surface p-6 text-center"
         >
-          <PaymentOverview
-            payments={analytics.payments}
-            transactionCount={analytics.transactionCount}
+          <LoaderCircle
+            size={30}
+            className="animate-spin text-primary"
+            aria-hidden="true"
           />
-        </SectionCard>
 
-        <SectionCard
-          title="Produk Paling Banyak Terjual"
-          description="Lima SKU dengan kuantitas tertinggi selama sesi."
-          icon={Package}
+          <p className="text-sm font-semibold text-text-primary">
+            Memuat analitik dari PostgreSQL...
+          </p>
+        </div>
+      ) : error ? (
+        /* ERROR */
+        <div
+          role="alert"
+          className="flex min-h-72 flex-col items-center justify-center gap-4 rounded-xl border border-border bg-surface p-6 text-center"
         >
-          <TopProducts products={analytics.products} />
-        </SectionCard>
-      </div>
+          <AlertCircle
+            size={30}
+            className="text-warning"
+            aria-hidden="true"
+          />
 
-      {/* DAILY ANALYTICS */}
-      <SectionCard
-        title="Nilai Transaksi per Tanggal"
-        description="Perbandingan nilai transaksi simulasi berdasarkan tanggal konfirmasi."
-        icon={CalendarDays}
-      >
-        <DailySales daily={analytics.daily} />
-      </SectionCard>
-
-      {/* INTEGRATION NOTICE */}
-      <section className="rounded-xl border border-border bg-surface p-4 shadow-card sm:p-5">
-        <div className="flex items-start gap-3">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
-            <Database size={20} aria-hidden="true" />
-          </span>
-
-          <div className="space-y-2">
+          <div>
             <h2 className="text-base font-bold text-text-primary">
-              Sumber data dan batasan
+              Analitik tidak dapat dimuat
             </h2>
 
-            <p className="text-sm leading-relaxed text-text-secondary">
-              Analitik ini menggunakan snapshot
-              transaksi dari POS dalam memori aplikasi.
-              Belum tersedia sinkronisasi backend,
-              laporan lintas perangkat, perhitungan
-              laba, maupun penyimpanan permanen.
+            <p className="mt-2 max-w-lg text-sm text-text-secondary">
+              {error}
             </p>
 
-            <p className="text-xs text-text-secondary">
-              Dashboard Overview Batch 06A tetap
-              menggunakan data katalog lokal dan
-              belum menampilkan omzet aktual.
+            <p className="mt-2 text-xs text-text-secondary">
+              Angka penjualan tidak ditampilkan
+              ketika koneksi backend gagal.
             </p>
           </div>
+
+          <button
+            type="button"
+            onClick={onRetry}
+            disabled={typeof onRetry !== 'function'}
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <RotateCcw
+              size={16}
+              aria-hidden="true"
+            />
+            Coba Lagi
+          </button>
         </div>
-      </section>
+      ) : (
+        <>
+          {/* METRIK */}
+          <section
+            aria-label="Metrik analitik PostgreSQL"
+            className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
+          >
+            <MetricCard
+              title="Total Nilai Transaksi"
+              value={
+                hasTransactions
+                  ? formatRupiah(analytics.totalValue)
+                  : '—'
+              }
+              description="Akumulasi nilai transaksi yang dikembalikan backend."
+              icon={Wallet}
+            />
+
+            <MetricCard
+              title="Jumlah Transaksi"
+              value={String(analytics.transactionCount)}
+              description="Jumlah transaksi tersimpan pada hasil API."
+              icon={ReceiptText}
+            />
+
+            <MetricCard
+              title="Rata-rata Transaksi"
+              value={
+                hasTransactions
+                  ? formatRupiah(
+                      Math.round(analytics.averageValue)
+                    )
+                  : '—'
+              }
+              description="Total nilai dibagi jumlah transaksi."
+              icon={BarChart3}
+            />
+
+            <MetricCard
+              title="Total Item Terjual"
+              value={
+                hasTransactions
+                  ? String(analytics.totalItems)
+                  : '—'
+              }
+              description="Jumlah seluruh unit produk pada transaksi."
+              icon={ShoppingBag}
+            />
+          </section>
+
+          {/* METODE PEMBAYARAN DAN PRODUK */}
+          <div className="grid gap-4 xl:grid-cols-2">
+            <SectionCard
+              title="Metode Pembayaran"
+              description="Distribusi transaksi menurut metode yang tercatat."
+              icon={Banknote}
+            >
+              <PaymentOverview
+                payments={analytics.payments}
+                transactionCount={analytics.transactionCount}
+              />
+            </SectionCard>
+
+            <SectionCard
+              title="Produk Paling Banyak Terjual"
+              description="Lima SKU berdasarkan jumlah unit yang terjual."
+              icon={Package}
+            >
+              <TopProducts
+                products={analytics.products}
+              />
+            </SectionCard>
+          </div>
+
+          {/* PENJUALAN HARIAN */}
+          <SectionCard
+            title="Nilai Transaksi per Tanggal"
+            description="Perbandingan nilai transaksi berdasarkan tanggal WIB."
+            icon={CalendarDays}
+          >
+            <DailySales daily={analytics.daily} />
+          </SectionCard>
+
+          {/* BATASAN DATA */}
+          <section className="rounded-xl border border-border bg-surface p-4 shadow-card sm:p-5">
+            <div className="flex items-start gap-3">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
+                <Database
+                  size={20}
+                  aria-hidden="true"
+                />
+              </span>
+
+              <div className="space-y-2">
+                <h2 className="text-base font-bold text-text-primary">
+                  Sumber data dan batasan laporan
+                </h2>
+
+                <p className="text-sm leading-relaxed text-text-secondary">
+                  Analitik dihitung di frontend dari
+                  transaksi yang dibaca melalui backend.
+                  Data tetap tersimpan di PostgreSQL
+                  dan dapat dimuat ulang setelah refresh.
+                </p>
+
+                <p className="text-xs leading-relaxed text-text-secondary">
+                  Jika backend menggunakan database
+                  pengujian, angka yang terlihat
+                  mencakup transaksi pengujian dan
+                  bukan omzet operasional usaha.
+                  Belum tersedia perhitungan laba,
+                  pengembalian barang, maupun
+                  verifikasi settlement QRIS.
+                </p>
+
+                <p className="text-xs leading-relaxed text-text-secondary">
+                  Halaman Dashboard Overview masih
+                  menggunakan katalog lokal dan akan
+                  diintegrasikan secara terpisah.
+                </p>
+              </div>
+            </div>
+          </section>
+        </>
+      )}
     </div>
   )
 }

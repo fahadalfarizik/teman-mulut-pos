@@ -4,30 +4,45 @@ import {
   Utensils,
   CakeSlice,
   Cookie,
-} from 'lucide-react';
+} from 'lucide-react'
 
-import { formatRupiah } from '../utils/formatRupiah';
+import { formatRupiah } from '../utils/formatRupiah'
 
 const categoryIcons = {
   Dimsum: Utensils,
   Pangsit: Utensils,
   Mochi: Cookie,
   Tiramisu: CakeSlice,
-};
+}
 
 export default function ProductCard({
   product,
   onAdd,
 }) {
   const ProductIcon =
-    categoryIcons[product.category] || Utensils;
+    categoryIcons[product.category] || Utensils
+
+  const stock = Number.isInteger(product.stock)
+    ? product.stock
+    : 0
+
+  const outOfStock = stock <= 0
 
   return (
     <button
       type="button"
       onClick={() => onAdd(product)}
-      aria-label={`Tambahkan ${product.name} ${product.variant} ke keranjang`}
-      className="group flex min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-surface text-left shadow-sm transition hover:border-primary hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      disabled={outOfStock}
+      aria-label={
+        outOfStock
+          ? `${product.name} ${product.variant}, stok habis`
+          : `Tambahkan ${product.name} ${product.variant} ke keranjang, stok ${stock}`
+      }
+      className={`group flex min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-surface text-left shadow-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+        outOfStock
+          ? 'cursor-not-allowed opacity-65'
+          : 'hover:border-primary hover:shadow-md'
+      }`}
     >
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-primary-soft">
         {product.image ? (
@@ -50,6 +65,12 @@ export default function ProductCard({
             </span>
           </div>
         )}
+
+        {outOfStock && (
+          <span className="absolute right-2 top-2 rounded-md bg-danger-soft px-2 py-1 text-xs font-bold text-danger">
+            Stok Habis
+          </span>
+        )}
       </div>
 
       <div className="flex flex-1 flex-col p-3 sm:p-4">
@@ -61,6 +82,18 @@ export default function ProductCard({
           {product.variant}
         </p>
 
+        <p
+          className={`mt-2 text-xs font-semibold ${
+            outOfStock
+              ? 'text-danger'
+              : 'text-text-secondary'
+          }`}
+        >
+          {outOfStock
+            ? 'Tidak tersedia'
+            : `Stok tersedia: ${stock}`}
+        </p>
+
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
           <span className="text-sm font-bold text-primary sm:text-base">
             {formatRupiah(product.price)}
@@ -68,12 +101,16 @@ export default function ProductCard({
 
           <span
             aria-hidden="true"
-            className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-on-primary transition group-hover:bg-primary-hover"
+            className={`flex size-9 shrink-0 items-center justify-center rounded-lg ${
+              outOfStock
+                ? 'bg-border text-text-secondary'
+                : 'bg-primary text-on-primary transition group-hover:bg-primary-hover'
+            }`}
           >
             <Plus size={19} />
           </span>
         </div>
       </div>
     </button>
-  );
+  )
 }

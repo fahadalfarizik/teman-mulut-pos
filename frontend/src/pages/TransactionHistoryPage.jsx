@@ -8,6 +8,7 @@ import {
   Clock3,
   Database,
   ListFilter,
+  LoaderCircle,
   QrCode,
   ReceiptText,
   RotateCcw,
@@ -30,18 +31,31 @@ function formatTransactionDate(value) {
   return new Intl.DateTimeFormat('id-ID', {
     dateStyle: 'medium',
     timeStyle: 'short',
+    timeZone: 'Asia/Jakarta',
   }).format(date)
 }
 
-function localDateKey(value) {
+function transactionDateKey(value) {
   const date = new Date(value)
 
-  if (Number.isNaN(date.getTime())) return ''
+  if (Number.isNaN(date.getTime())) {
+    return ''
+  }
+
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(date)
+
+  const part = (type) =>
+    parts.find((item) => item.type === type)?.value ?? ''
 
   return [
-    date.getFullYear(),
-    String(date.getMonth() + 1).padStart(2, '0'),
-    String(date.getDate()).padStart(2, '0'),
+    part('year'),
+    part('month'),
+    part('day'),
   ].join('-')
 }
 
@@ -136,7 +150,7 @@ function TransactionCard({ transaction, onView }) {
 
         <div className="text-right">
           <p className="text-xs text-text-secondary">
-            Total simulasi
+            Total transaksi
           </p>
 
           <p className="mt-1 text-lg font-bold text-primary">
@@ -162,11 +176,10 @@ function TransactionDetail({ transaction, onBack }) {
     : []
 
   const isCash = transaction.payment?.method === 'cash'
-  const totalItems = getItemCount(items)
 
   return (
     <section
-      aria-label="Detail transaksi simulasi"
+      aria-label="Detail transaksi PostgreSQL"
       className="space-y-5"
     >
       <button
@@ -197,19 +210,21 @@ function TransactionDetail({ transaction, onBack }) {
 
         <div className="mt-5 rounded-lg bg-primary-soft p-3">
           <p className="text-xs font-semibold text-primary">
-            SIMULASI — BUKAN BUKTI PEMBAYARAN RESMI
+            TRANSAKSI TERCATAT DI POSTGRESQL
           </p>
 
           <p className="mt-1 text-xs leading-relaxed text-primary">
-            Data tersimpan sementara dalam memori
-            aplikasi dan hilang setelah halaman di-refresh.
+            ID, waktu, rincian produk, total, dan status
+            pembayaran berasal dari backend.
+            Halaman ini bukan bukti penyelesaian
+            pembayaran dari bank atau penyedia QRIS.
           </p>
         </div>
 
         <dl className="mt-5 grid gap-4 border-b border-border pb-5 sm:grid-cols-2">
           <div>
             <dt className="text-xs text-text-secondary">
-              Waktu konfirmasi
+              Waktu transaksi
             </dt>
 
             <dd className="mt-1 text-sm font-semibold text-text-primary">
@@ -223,7 +238,29 @@ function TransactionDetail({ transaction, onBack }) {
             </dt>
 
             <dd className="mt-1 text-sm font-semibold text-text-primary">
-              {totalItems} item
+              {getItemCount(items)} item
+            </dd>
+          </div>
+
+          <div>
+            <dt className="text-xs text-text-secondary">
+              Status di sistem
+            </dt>
+
+            <dd className="mt-1 text-sm font-semibold text-text-primary">
+              {transaction.payment?.status || 'Tidak tersedia'}
+            </dd>
+          </div>
+
+          <div>
+            <dt className="text-xs text-text-secondary">
+              Kanal transaksi
+            </dt>
+
+            <dd className="mt-1 text-sm font-semibold text-text-primary">
+              {transaction.channel === 'offline'
+                ? 'Offline / Kasir'
+                : transaction.channel || 'Tidak tersedia'}
             </dd>
           </div>
         </dl>
@@ -235,7 +272,7 @@ function TransactionDetail({ transaction, onBack }) {
         <ul className="mt-2 divide-y divide-border">
           {items.map((item) => (
             <li
-              key={item.id}
+              key={item.sku || item.id}
               className="flex flex-wrap items-start justify-between gap-3 py-4"
             >
               <div className="min-w-0 flex-1">
@@ -250,26 +287,20 @@ function TransactionDetail({ transaction, onBack }) {
                 <p className="mt-1 text-xs text-text-secondary">
                   {item.qty} × {formatRupiah(item.price)}
                 </p>
+
+                <p className="mt-1 text-xs text-text-secondary">
+                  SKU: {item.sku || item.id}
+                </p>
               </div>
 
               <span className="text-sm font-bold text-primary">
-                {formatRupiah(item.price * item.qty)}
+                {formatRupiah(
+                  item.subtotal ?? item.price * item.qty
+                )}
               </span>
             </li>
           ))}
         </ul>
-
-        {transaction.note && (
-          <div className="border-t border-border py-4">
-            <h3 className="text-sm font-semibold text-text-primary">
-              Catatan Pesanan
-            </h3>
-
-            <p className="mt-2 whitespace-pre-wrap break-words text-sm text-text-secondary">
-              {transaction.note}
-            </p>
-          </div>
-        )}
 
         <div className="space-y-3 border-t border-border pt-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -282,41 +313,11 @@ function TransactionDetail({ transaction, onBack }) {
             </span>
           </div>
 
-          {isCash && (
-            <>
-              <div className="flex justify-between gap-3 text-sm">
-                <span className="text-text-secondary">
-                  Uang Diterima
-                </span>
-
-                <span className="font-medium text-text-primary">
-                  {formatRupiah(
-                    transaction.payment.cashReceived
-                  )}
-                </span>
-              </div>
-
-              <div className="flex justify-between gap-3 text-sm">
-                <span className="text-text-secondary">
-                  Kembalian
-                </span>
-
-                <span className="font-semibold text-success">
-                  {formatRupiah(
-                    transaction.payment.change
-                  )}
-                </span>
-              </div>
-            </>
-          )}
-
-          {!isCash && (
-            <p className="rounded-lg bg-background p-3 text-xs leading-relaxed text-text-secondary">
-              QRIS Manual dikonfirmasi oleh kasir
-              dalam simulasi. Tidak ada verifikasi
-              pembayaran melalui penyedia QRIS.
-            </p>
-          )}
+          <p className="text-xs leading-relaxed text-text-secondary">
+            {isCash
+              ? 'Nominal uang diterima dan kembalian belum disimpan oleh backend, sehingga tidak ditampilkan dalam riwayat.'
+              : 'Status QRIS tercatat berdasarkan konfirmasi manual kasir. Belum ada verifikasi otomatis dari penyedia pembayaran.'}
+          </p>
         </div>
       </div>
     </section>
@@ -325,6 +326,9 @@ function TransactionDetail({ transaction, onBack }) {
 
 export default function TransactionHistoryPage({
   transactions = [],
+  loading = false,
+  error = '',
+  onRetry,
 }) {
   const [query, setQuery] = useState('')
   const [paymentFilter, setPaymentFilter] =
@@ -335,9 +339,10 @@ export default function TransactionHistoryPage({
     useState(null)
 
   const validTransactions = useMemo(
-    () => Array.isArray(transactions)
-      ? transactions
-      : [],
+    () =>
+      Array.isArray(transactions)
+        ? transactions
+        : [],
     [transactions]
   )
 
@@ -356,7 +361,8 @@ export default function TransactionHistoryPage({
 
         const matchedDate =
           !dateFilter ||
-          localDateKey(transaction.createdAt) === dateFilter
+          transactionDateKey(transaction.createdAt) ===
+            dateFilter
 
         return (
           matchedSearch &&
@@ -365,8 +371,11 @@ export default function TransactionHistoryPage({
         )
       })
       .sort((a, b) => {
-        const timeA = new Date(a.createdAt).getTime() || 0
-        const timeB = new Date(b.createdAt).getTime() || 0
+        const timeA =
+          new Date(a.createdAt).getTime() || 0
+
+        const timeB =
+          new Date(b.createdAt).getTime() || 0
 
         return sort === 'oldest'
           ? timeA - timeB
@@ -408,7 +417,6 @@ export default function TransactionHistoryPage({
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
-      {/* HEADER */}
       <header className="space-y-3">
         <div className="inline-flex items-center gap-2 rounded-full bg-primary-soft px-3 py-1 text-xs font-semibold text-primary">
           <ReceiptText size={15} aria-hidden="true" />
@@ -420,17 +428,16 @@ export default function TransactionHistoryPage({
         </h1>
 
         <p className="max-w-2xl text-sm leading-relaxed text-text-secondary">
-          Lihat transaksi simulasi yang diselesaikan
-          selama halaman aplikasi masih terbuka.
+          Lihat dan telusuri transaksi yang telah
+          tersimpan di database PostgreSQL.
         </p>
       </header>
 
-      {/* SOURCE NOTICE */}
       <div
         role="status"
         className="flex items-start gap-3 rounded-xl border border-border bg-primary-soft p-4"
       >
-        <AlertCircle
+        <Database
           size={20}
           className="mt-0.5 shrink-0 text-primary"
           aria-hidden="true"
@@ -438,232 +445,281 @@ export default function TransactionHistoryPage({
 
         <div className="space-y-1">
           <p className="text-sm font-semibold text-primary">
-            Riwayat simulasi — hanya selama sesi halaman
+            Sumber data: PostgreSQL
           </p>
 
           <p className="text-xs leading-relaxed text-primary">
-            Transaksi yang berhasil dikonfirmasi dalam
-            POS dicatat di memori aplikasi. Data ini
-            bukan transaksi backend, bukan bukti pembayaran
-            resmi, dan akan hilang ketika halaman di-refresh.
+            Riwayat dimuat dari backend Express.
+            Transaksi tetap tercatat setelah browser
+            di-refresh, selama database tersedia.
           </p>
         </div>
       </div>
 
-      {/* METRICS */}
-      <section
-        aria-label="Ringkasan riwayat sementara"
-        className="grid gap-3 sm:grid-cols-2"
-      >
-        <MetricCard
-          title="Transaksi Simulasi"
-          value={String(validTransactions.length)}
-          description="Jumlah transaksi yang dicatat selama sesi halaman ini."
-          icon={ReceiptText}
-        />
+      {loading ? (
+        <div
+          role="status"
+          className="flex min-h-64 flex-col items-center justify-center gap-3 rounded-xl border border-border bg-surface p-6 text-center"
+        >
+          <LoaderCircle
+            size={28}
+            className="animate-spin text-primary"
+            aria-hidden="true"
+          />
 
-        <MetricCard
-          title="Total Nilai Simulasi"
-          value={
-            hasTransactions
-              ? formatRupiah(totalSales)
-              : '—'
-          }
-          description="Akumulasi nominal transaksi simulasi, bukan omzet resmi."
-          icon={Wallet}
-        />
-      </section>
+          <p className="text-sm font-medium text-text-primary">
+            Memuat riwayat dari PostgreSQL...
+          </p>
+        </div>
+      ) : error ? (
+        <div
+          role="alert"
+          className="flex min-h-64 flex-col items-center justify-center gap-4 rounded-xl border border-border bg-surface p-6 text-center"
+        >
+          <AlertCircle
+            size={30}
+            className="text-warning"
+            aria-hidden="true"
+          />
 
-      {selectedTransaction ? (
-        <TransactionDetail
-          transaction={selectedTransaction}
-          onBack={() => setSelectedTransactionId(null)}
-        />
+          <div>
+            <h2 className="text-base font-bold text-text-primary">
+              Riwayat tidak dapat dimuat
+            </h2>
+
+            <p className="mt-2 max-w-lg text-sm text-text-secondary">
+              {error}
+            </p>
+
+            <p className="mt-2 text-xs text-text-secondary">
+              Data tidak diganti dengan transaksi simulasi.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={onRetry}
+            disabled={typeof onRetry !== 'function'}
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover disabled:opacity-50"
+          >
+            <RotateCcw size={16} aria-hidden="true" />
+            Coba Lagi
+          </button>
+        </div>
       ) : (
-        <section className="min-w-0 rounded-xl border border-border bg-surface p-4 shadow-card sm:p-5">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h2 className="text-lg font-bold text-text-primary">
-                Daftar Transaksi
-              </h2>
+        <>
+          <section
+            aria-label="Ringkasan transaksi PostgreSQL"
+            className="grid gap-3 sm:grid-cols-2"
+          >
+            <MetricCard
+              title="Total Transaksi"
+              value={String(validTransactions.length)}
+              description="Jumlah transaksi yang dikembalikan oleh backend."
+              icon={ReceiptText}
+            />
 
-              <p
-                aria-live="polite"
-                className="mt-1 text-xs text-text-secondary"
-              >
-                Menampilkan {filteredTransactions.length} dari{' '}
-                {validTransactions.length} transaksi simulasi
-              </p>
-            </div>
+            <MetricCard
+              title="Total Nilai Transaksi"
+              value={
+                hasTransactions
+                  ? formatRupiah(totalSales)
+                  : '—'
+              }
+              description="Akumulasi nilai transaksi dalam data API, bukan verifikasi settlement pembayaran."
+              icon={Wallet}
+            />
+          </section>
 
-            <span className="inline-flex items-center gap-2 rounded-lg bg-background px-3 py-2 text-xs text-text-secondary">
-              <Database size={16} aria-hidden="true" />
-              Data sesi lokal
-            </span>
-          </div>
+          {selectedTransaction ? (
+            <TransactionDetail
+              transaction={selectedTransaction}
+              onBack={() =>
+                setSelectedTransactionId(null)
+              }
+            />
+          ) : (
+            <section className="min-w-0 rounded-xl border border-border bg-surface p-4 shadow-card sm:p-5">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h2 className="text-lg font-bold text-text-primary">
+                    Daftar Transaksi
+                  </h2>
 
-          {/* FILTERS */}
-          <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <div className="space-y-1.5">
-              <label
-                htmlFor="history-search"
-                className="text-xs font-semibold text-text-primary"
-              >
-                Cari ID transaksi
-              </label>
+                  <p
+                    aria-live="polite"
+                    className="mt-1 text-xs text-text-secondary"
+                  >
+                    Menampilkan {filteredTransactions.length} dari{' '}
+                    {validTransactions.length} transaksi
+                  </p>
+                </div>
 
-              <div className="relative">
-                <Search
-                  size={17}
-                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary"
-                  aria-hidden="true"
-                />
-
-                <input
-                  id="history-search"
-                  type="search"
-                  value={query}
-                  onChange={(event) =>
-                    setQuery(event.target.value)
-                  }
-                  placeholder="Contoh: DEMO-..."
-                  className="min-h-12 w-full rounded-lg border border-border bg-surface py-2 pl-10 pr-3 text-sm focus:border-primary focus:outline-2 focus:outline-offset-2 focus:outline-primary"
-                />
+                <span className="inline-flex items-center gap-2 rounded-lg bg-background px-3 py-2 text-xs text-text-secondary">
+                  <Database size={16} aria-hidden="true" />
+                  Data PostgreSQL
+                </span>
               </div>
-            </div>
 
-            <div className="space-y-1.5">
-              <label
-                htmlFor="history-payment"
-                className="text-xs font-semibold text-text-primary"
-              >
-                Metode pembayaran
-              </label>
+              <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="history-search"
+                    className="text-xs font-semibold text-text-primary"
+                  >
+                    Cari ID transaksi
+                  </label>
 
-              <select
-                id="history-payment"
-                value={paymentFilter}
-                onChange={(event) =>
-                  setPaymentFilter(event.target.value)
-                }
-                className="min-h-12 w-full rounded-lg border border-border bg-surface px-3 text-sm focus:border-primary focus:outline-2 focus:outline-offset-2 focus:outline-primary"
-              >
-                <option value="all">Semua metode</option>
-                <option value="cash">Tunai</option>
-                <option value="qris">QRIS Manual</option>
-              </select>
-            </div>
+                  <div className="relative">
+                    <Search
+                      size={17}
+                      className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary"
+                      aria-hidden="true"
+                    />
 
-            <div className="space-y-1.5">
-              <label
-                htmlFor="history-date"
-                className="flex items-center gap-1.5 text-xs font-semibold text-text-primary"
-              >
-                <CalendarDays size={14} aria-hidden="true" />
-                Tanggal transaksi
-              </label>
+                    <input
+                      id="history-search"
+                      type="search"
+                      value={query}
+                      onChange={(event) =>
+                        setQuery(event.target.value)
+                      }
+                      placeholder="Contoh: TRX-00004"
+                      className="min-h-12 w-full rounded-lg border border-border bg-surface py-2 pl-10 pr-3 text-sm focus:border-primary focus:outline-2 focus:outline-offset-2 focus:outline-primary"
+                    />
+                  </div>
+                </div>
 
-              <input
-                id="history-date"
-                type="date"
-                value={dateFilter}
-                onChange={(event) =>
-                  setDateFilter(event.target.value)
-                }
-                className="min-h-12 w-full rounded-lg border border-border bg-surface px-3 text-sm focus:border-primary focus:outline-2 focus:outline-offset-2 focus:outline-primary"
-              />
-            </div>
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="history-payment"
+                    className="text-xs font-semibold text-text-primary"
+                  >
+                    Metode pembayaran
+                  </label>
 
-            <div className="space-y-1.5">
-              <label
-                htmlFor="history-sort"
-                className="flex items-center gap-1.5 text-xs font-semibold text-text-primary"
-              >
-                <ListFilter size={14} aria-hidden="true" />
-                Urutkan
-              </label>
+                  <select
+                    id="history-payment"
+                    value={paymentFilter}
+                    onChange={(event) =>
+                      setPaymentFilter(event.target.value)
+                    }
+                    className="min-h-12 w-full rounded-lg border border-border bg-surface px-3 text-sm focus:border-primary focus:outline-2 focus:outline-offset-2 focus:outline-primary"
+                  >
+                    <option value="all">Semua metode</option>
+                    <option value="cash">Tunai</option>
+                    <option value="qris">QRIS Manual</option>
+                  </select>
+                </div>
 
-              <select
-                id="history-sort"
-                value={sort}
-                onChange={(event) =>
-                  setSort(event.target.value)
-                }
-                className="min-h-12 w-full rounded-lg border border-border bg-surface px-3 text-sm focus:border-primary focus:outline-2 focus:outline-offset-2 focus:outline-primary"
-              >
-                <option value="newest">Terbaru dahulu</option>
-                <option value="oldest">Terlama dahulu</option>
-              </select>
-            </div>
-          </div>
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="history-date"
+                    className="flex items-center gap-1.5 text-xs font-semibold text-text-primary"
+                  >
+                    <CalendarDays size={14} aria-hidden="true" />
+                    Tanggal transaksi
+                  </label>
 
-          {hasActiveFilters && (
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-lg border border-border px-3 text-xs font-semibold text-primary hover:bg-primary-soft"
-            >
-              <RotateCcw size={15} aria-hidden="true" />
-              Reset filter
-            </button>
-          )}
-
-          {/* EMPTY STATE */}
-          {filteredTransactions.length === 0 ? (
-            <div className="mt-5 flex min-h-72 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-background px-5 py-8 text-center">
-              <span className="flex size-16 items-center justify-center rounded-full bg-primary-soft text-primary">
-                {hasTransactions ? (
-                  <Search size={29} aria-hidden="true" />
-                ) : (
-                  <ShoppingBag
-                    size={29}
-                    aria-hidden="true"
+                  <input
+                    id="history-date"
+                    type="date"
+                    value={dateFilter}
+                    onChange={(event) =>
+                      setDateFilter(event.target.value)
+                    }
+                    className="min-h-12 w-full rounded-lg border border-border bg-surface px-3 text-sm focus:border-primary focus:outline-2 focus:outline-offset-2 focus:outline-primary"
                   />
-                )}
-              </span>
+                </div>
 
-              <h3 className="mt-4 text-base font-bold text-text-primary">
-                {hasTransactions
-                  ? 'Transaksi tidak ditemukan'
-                  : 'Belum ada transaksi simulasi'}
-              </h3>
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="history-sort"
+                    className="flex items-center gap-1.5 text-xs font-semibold text-text-primary"
+                  >
+                    <ListFilter size={14} aria-hidden="true" />
+                    Urutkan
+                  </label>
 
-              <p className="mt-2 max-w-md text-sm leading-relaxed text-text-secondary">
-                {hasTransactions
-                  ? 'Tidak ada transaksi yang cocok dengan filter saat ini.'
-                  : 'Selesaikan satu transaksi melalui POS, kemudian kembali ke halaman ini untuk melihat riwayat selama sesi.'}
-              </p>
+                  <select
+                    id="history-sort"
+                    value={sort}
+                    onChange={(event) =>
+                      setSort(event.target.value)
+                    }
+                    className="min-h-12 w-full rounded-lg border border-border bg-surface px-3 text-sm focus:border-primary focus:outline-2 focus:outline-offset-2 focus:outline-primary"
+                  >
+                    <option value="newest">Terbaru dahulu</option>
+                    <option value="oldest">Terlama dahulu</option>
+                  </select>
+                </div>
+              </div>
 
               {hasActiveFilters && (
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="mt-5 min-h-11 rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover"
+                  className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-lg border border-border px-3 text-xs font-semibold text-primary hover:bg-primary-soft"
                 >
-                  Reset Pencarian
+                  <RotateCcw size={15} aria-hidden="true" />
+                  Reset filter
                 </button>
               )}
-            </div>
-          ) : (
-            <div className="mt-5 grid gap-3 lg:grid-cols-2">
-              {filteredTransactions.map((transaction) => (
-                <TransactionCard
-                  key={transaction.id}
-                  transaction={transaction}
-                  onView={() =>
-                    setSelectedTransactionId(transaction.id)
-                  }
-                />
-              ))}
-            </div>
-          )}
 
-          <p className="mt-5 border-t border-border pt-4 text-xs leading-relaxed text-text-secondary">
-            Riwayat ini tidak menggunakan database,
-            tidak dikirim ke backend, dan tidak bertahan
-            setelah refresh browser.
-          </p>
-        </section>
+              {filteredTransactions.length === 0 ? (
+                <div className="mt-5 flex min-h-72 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-background px-5 py-8 text-center">
+                  <span className="flex size-16 items-center justify-center rounded-full bg-primary-soft text-primary">
+                    {hasTransactions ? (
+                      <Search size={29} aria-hidden="true" />
+                    ) : (
+                      <ShoppingBag size={29} aria-hidden="true" />
+                    )}
+                  </span>
+
+                  <h3 className="mt-4 text-base font-bold text-text-primary">
+                    {hasTransactions
+                      ? 'Transaksi tidak ditemukan'
+                      : 'Belum ada transaksi'}
+                  </h3>
+
+                  <p className="mt-2 max-w-md text-sm leading-relaxed text-text-secondary">
+                    {hasTransactions
+                      ? 'Tidak ada transaksi yang cocok dengan filter saat ini.'
+                      : 'Backend belum mengembalikan transaksi tersimpan.'}
+                  </p>
+
+                  {hasActiveFilters && (
+                    <button
+                      type="button"
+                      onClick={resetFilters}
+                      className="mt-5 min-h-11 rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover"
+                    >
+                      Reset Pencarian
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <div className="mt-5 grid gap-3 lg:grid-cols-2">
+                  {filteredTransactions.map((transaction) => (
+                    <TransactionCard
+                      key={transaction.id}
+                      transaction={transaction}
+                      onView={() =>
+                        setSelectedTransactionId(transaction.id)
+                      }
+                    />
+                  ))}
+                </div>
+              )}
+
+              <p className="mt-5 border-t border-border pt-4 text-xs leading-relaxed text-text-secondary">
+                Sumber: GET /api/transactions.
+                Status QRIS belum diverifikasi secara
+                otomatis oleh penyedia pembayaran.
+              </p>
+            </section>
+          )}
+        </>
       )}
     </div>
   )

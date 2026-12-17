@@ -141,6 +141,12 @@ export default function CheckoutPage({
                 placeholder="Contoh: mochi tanpa topping tertentu..."
                 className="mt-3 w-full resize-y rounded-lg border border-border bg-surface p-3 text-sm text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-2 focus:outline-offset-2 focus:outline-primary"
               />
+              <p className="mt-2 text-xs leading-relaxed text-warning">
+                Catatan ini belum didukung oleh backend dan
+                tidak akan disimpan ke PostgreSQL.
+                Sampaikan instruksi khusus kepada bagian
+                produksi secara terpisah.
+              </p>
 
               <p className="mt-1 text-right text-xs text-text-secondary">
                 {note.length}/500 karakter

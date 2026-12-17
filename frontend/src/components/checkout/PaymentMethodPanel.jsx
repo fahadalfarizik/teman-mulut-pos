@@ -1,5 +1,5 @@
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import {
   Banknote,
   QrCode,
@@ -7,6 +7,7 @@ import {
   AlertCircle,
   LockKeyhole,
   ArrowLeft,
+  LoaderCircle,
 } from 'lucide-react'
 
 import { formatRupiah } from '../../utils/formatRupiah'
@@ -17,60 +18,118 @@ export default function PaymentMethodPanel({
 }) {
   const [method, setMethod] = useState('cash')
   const [cashInput, setCashInput] = useState('')
-  const [qrisVerified, setQrisVerified] = useState(false)
-  const [confirming, setConfirming] = useState(false)
+  const [qrisVerified, setQrisVerified] =
+    useState(false)
+  const [confirming, setConfirming] =
+    useState(false)
+  const [submitting, setSubmitting] =
+    useState(false)
+  const [submitError, setSubmitError] =
+    useState('')
+  const [outcomeUnknown, setOutcomeUnknown] =
+    useState(false)
+
+  // Mengunci klik ganda secara langsung,
+  // tanpa menunggu React memperbarui state.
+  const submitLockRef = useRef(false)
 
   const cashReceived = Number(cashInput || 0)
+
   const cashValid =
     total > 0 &&
     cashInput !== '' &&
     Number.isSafeInteger(cashReceived) &&
     cashReceived >= total
 
-  const qrisValid = total > 0 && qrisVerified
-  const isValid = method === 'cash' ? cashValid : qrisValid
+  const qrisValid =
+    total > 0 && qrisVerified
+
+  const isValid =
+    method === 'cash'
+      ? cashValid
+      : qrisValid
 
   const changeAmount = cashValid
     ? cashReceived - total
     : 0
 
   function handleCashChange(event) {
+    if (submitting) return
+
     const digits = event.target.value
       .replace(/\D/g, '')
       .slice(0, 12)
 
     setCashInput(digits)
     setConfirming(false)
+    setSubmitError('')
   }
 
   function selectMethod(nextMethod) {
+    if (submitting) return
+
     setMethod(nextMethod)
     setConfirming(false)
+    setSubmitError('')
   }
 
   function handleQrisVerification(event) {
+    if (submitting) return
+
     setQrisVerified(event.target.checked)
     setConfirming(false)
+    setSubmitError('')
   }
 
-  function handleComplete() {
-    if (!confirming || !isValid || total <= 0) {
+  async function handleComplete() {
+    if (
+      submitLockRef.current ||
+      outcomeUnknown ||
+      !confirming ||
+      !isValid ||
+      total <= 0 ||
+      typeof onComplete !== 'function'
+    ) {
       return
     }
 
-    onComplete({
+    submitLockRef.current = true
+    setSubmitting(true)
+    setSubmitError('')
+
+    const payment = {
       method,
       total,
-      cashReceived: method === 'cash'
-        ? cashReceived
-        : null,
-      change: method === 'cash'
-        ? changeAmount
-        : null,
-      qrisVerified: method === 'qris'
-        ? qrisVerified
-        : false,
-    })
+      cashReceived:
+        method === 'cash'
+          ? cashReceived
+          : null,
+      change:
+        method === 'cash'
+          ? changeAmount
+          : null,
+      qrisVerified:
+        method === 'qris'
+          ? qrisVerified
+          : false,
+    }
+
+    try {
+      await onComplete(payment)
+    } catch (error) {
+      if (error?.transactionOutcomeUnknown) {
+        setOutcomeUnknown(true)
+      }
+      setSubmitError(
+        error instanceof Error &&
+        error.message.trim()
+          ? error.message
+          : 'Transaksi tidak dapat dikonfirmasi. Periksa statusnya sebelum mencoba kembali.'
+      )
+    } finally {
+      submitLockRef.current = false
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -97,28 +156,36 @@ export default function PaymentMethodPanel({
         <button
           type="button"
           aria-pressed={method === 'cash'}
+          disabled={submitting}
           onClick={() => selectMethod('cash')}
-          className={`flex min-h-20 flex-col items-center justify-center gap-2 rounded-lg border p-3 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+          className={`flex min-h-20 flex-col items-center justify-center gap-2 rounded-lg border p-3 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 ${
             method === 'cash'
               ? 'border-primary bg-primary-soft text-primary'
               : 'border-border bg-surface text-text-secondary hover:border-primary'
           }`}
         >
-          <Banknote size={24} aria-hidden="true" />
+          <Banknote
+            size={24}
+            aria-hidden="true"
+          />
           Tunai
         </button>
 
         <button
           type="button"
           aria-pressed={method === 'qris'}
+          disabled={submitting}
           onClick={() => selectMethod('qris')}
-          className={`flex min-h-20 flex-col items-center justify-center gap-2 rounded-lg border p-3 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+          className={`flex min-h-20 flex-col items-center justify-center gap-2 rounded-lg border p-3 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 ${
             method === 'qris'
               ? 'border-primary bg-primary-soft text-primary'
               : 'border-border bg-surface text-text-secondary hover:border-primary'
           }`}
         >
-          <QrCode size={24} aria-hidden="true" />
+          <QrCode
+            size={24}
+            aria-hidden="true"
+          />
           QRIS Manual
         </button>
       </div>
@@ -145,10 +212,14 @@ export default function PaymentMethodPanel({
                 autoComplete="off"
                 value={cashInput}
                 onChange={handleCashChange}
+                disabled={submitting}
                 placeholder="Contoh: 100000"
-                aria-invalid={cashInput !== '' && !cashValid}
+                aria-invalid={
+                  cashInput !== '' &&
+                  !cashValid
+                }
                 aria-describedby="cash-help cash-validation"
-                className="min-h-12 w-full rounded-lg border border-border bg-surface py-3 pl-10 pr-3 text-sm text-text-primary outline-none focus:border-primary focus:ring-2 focus:ring-primary-soft"
+                className="min-h-12 w-full rounded-lg border border-border bg-surface py-3 pl-10 pr-3 text-sm text-text-primary outline-none focus:border-primary focus:ring-2 focus:ring-primary-soft disabled:opacity-60"
               />
             </div>
 
@@ -170,7 +241,10 @@ export default function PaymentMethodPanel({
             </span>
           </div>
 
-          <div id="cash-validation" aria-live="polite">
+          <div
+            id="cash-validation"
+            aria-live="polite"
+          >
             {cashInput === '' ? (
               <p className="flex items-start gap-2 text-xs text-text-secondary">
                 <AlertCircle
@@ -224,8 +298,8 @@ export default function PaymentMethodPanel({
                 </p>
 
                 <p className="text-xs font-medium text-primary">
-                  Aplikasi ini tidak melakukan verifikasi
-                  pembayaran secara otomatis.
+                  Aplikasi ini tidak melakukan
+                  verifikasi pembayaran otomatis.
                 </p>
               </div>
             </div>
@@ -236,7 +310,8 @@ export default function PaymentMethodPanel({
               type="checkbox"
               checked={qrisVerified}
               onChange={handleQrisVerification}
-              className="mt-1 size-4 shrink-0 accent-primary"
+              disabled={submitting}
+              className="mt-1 size-4 shrink-0 accent-primary disabled:opacity-50"
             />
 
             <span className="text-sm leading-relaxed text-text-primary">
@@ -296,17 +371,42 @@ export default function PaymentMethodPanel({
 
           <span>
             {isValid
-              ? 'Validasi awal terpenuhi. Lanjutkan ke konfirmasi akhir untuk menyelesaikan simulasi transaksi.'
+              ? 'Validasi awal terpenuhi. Lanjutkan ke konfirmasi akhir.'
               : 'Lengkapi validasi metode pembayaran terlebih dahulu.'}
           </span>
         </p>
       </div>
 
+      {submitError && (
+        <div
+          role="alert"
+          className="mt-4 rounded-lg border border-danger bg-surface p-4"
+        >
+          <p className="flex items-start gap-2 text-sm text-danger">
+            <AlertCircle
+              size={18}
+              className="shrink-0"
+              aria-hidden="true"
+            />
+            <span>{submitError}</span>
+          </p>
+
+          <p className="mt-2 text-xs text-text-secondary">
+            Jika koneksi terputus setelah konfirmasi,
+            periksa riwayat transaksi sebelum
+            mengirim ulang pesanan.
+          </p>
+        </div>
+      )}
+
       {!confirming ? (
         <button
           type="button"
-          disabled={!isValid}
-          onClick={() => setConfirming(true)}
+          disabled={!isValid || submitting}
+          onClick={() => {
+            setConfirming(true)
+            setSubmitError('')
+          }}
           className="mt-4 flex min-h-12 w-full items-center justify-center rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-on-primary transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
         >
           Tinjau Konfirmasi
@@ -314,14 +414,13 @@ export default function PaymentMethodPanel({
       ) : (
         <div className="mt-4 space-y-3 rounded-lg border border-primary p-4">
           <h5 className="text-sm font-bold text-text-primary">
-            Konfirmasi transaksi simulasi
+            Konfirmasi transaksi
           </h5>
 
           <p className="text-xs leading-relaxed text-text-secondary">
-            Pastikan pembayaran telah diperiksa.
-            Setelah dikonfirmasi, keranjang akan
-            dikosongkan dan ringkasan transaksi
-            ditampilkan. Data tidak dikirim ke server.
+            Periksa kembali metode dan nominal pembayaran.
+            Setelah dikonfirmasi, transaksi akan dikirim ke
+            backend Express dan stok akan diperbarui di PostgreSQL.
           </p>
 
           <div className="flex justify-between gap-3 text-sm">
@@ -348,26 +447,48 @@ export default function PaymentMethodPanel({
 
           <button
             type="button"
-            disabled={!isValid}
+            disabled={
+              !isValid ||
+              submitting ||
+              outcomeUnknown
+            }
             onClick={handleComplete}
-            className="min-h-12 w-full rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-on-primary transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-on-primary transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Konfirmasi Transaksi Simulasi
+            {submitting ? (
+              <>
+                <LoaderCircle
+                  size={18}
+                  className="animate-spin"
+                  aria-hidden="true"
+                />
+                Memproses transaksi...
+              </>
+            ) : (
+              'Simpan Transaksi ke PostgreSQL'
+            )}
           </button>
 
           <button
             type="button"
-            onClick={() => setConfirming(false)}
-            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-semibold text-primary hover:bg-primary-soft"
+            disabled={submitting}
+            onClick={() => {
+              setConfirming(false)
+              setSubmitError('')
+            }}
+            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-semibold text-primary hover:bg-primary-soft disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <ArrowLeft size={17} aria-hidden="true" />
+            <ArrowLeft
+              size={17}
+              aria-hidden="true"
+            />
             Batalkan Konfirmasi
           </button>
         </div>
       )}
 
       <p className="mt-3 text-center text-xs text-text-secondary">
-        Mode demo: tidak memproses pembayaran nyata.
+        Transaksi akan dicatat di PostgreSQL. Verifikasi QRIS masih dilakukan secara manual.
       </p>
     </section>
   )
