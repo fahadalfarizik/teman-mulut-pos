@@ -3,9 +3,9 @@ const assert = require('node:assert/strict');
 const products = require('../src/db/products.seed');
 const { normalizeExtractedOrder } = require('../src/controllers/aiController');
 
-test('catalogue has 32 unique SKU with integer prices', () => {
-  assert.equal(products.length, 32);
-  assert.equal(new Set(products.map((p) => p.sku)).size, 32);
+test('catalogue has 35 unique SKU with integer prices', () => {
+  assert.equal(products.length, 35);
+  assert.equal(new Set(products.map((p) => p.sku)).size, 35);
   assert.ok(products.every((p) => Number.isInteger(p.price) && p.price > 0));
 });
 
@@ -37,16 +37,10 @@ test('unrecognised AI menu stays out of checkout list', () => {
   assert.ok(result.unmatched.length > 0);
 });
 
-test('three grouped flavour pairs require human review', () => {
-  for (const menu_id of ['MOCHI_OREO_CHEESE','MOCHI_OREO_CREAM',
-    'DAIFUKU_MOCHI_STRAWBERRY_WHIPCREAM',
-    'DAIFUKU_MOCHI_STRAWBERRY_CHOCOCREAM',
-    'SOFT_COOKIES_COKLAT_CHEESE','SOFT_COOKIES_MATCHA_CHEESE']) {
-    const result = normalizeExtractedOrder({
-      items: [{ menu_id, qty: 1 }], unmatched: [],
-    });
-    assert.equal(result.items.length, 0, menu_id);
-    assert.ok(result.unmatched.some((message) => message.includes(menu_id)));
+test('six flavour-specific IDs remain distinct', () => {
+  for (const menu_id of ['MOCHI_OREO_CHEESE','MOCHI_OREO_CREAM','DAIFUKU_MOCHI_STRAWBERRY_WHIPCREAM','DAIFUKU_MOCHI_STRAWBERRY_CHOCOCREAM','SOFT_COOKIES_COKLAT_CHEESE','SOFT_COOKIES_MATCHA_CHEESE']) {
+    const result = normalizeExtractedOrder({items: [{menu_id, qty: 1}], unmatched: []});
+    assert.equal(result.items[0].sku, menu_id);
   }
 });
 
