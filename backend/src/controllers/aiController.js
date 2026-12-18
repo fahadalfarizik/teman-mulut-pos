@@ -1,18 +1,6 @@
 const PRODUCTS = require('../db/products.seed');
 
 const productBySku = new Map(PRODUCTS.map((product) => [product.sku, product]));
-// Three lines in the printed price list contain two selectable flavours.
-// They are a single sellable catalogue row for the requested 32-SKU version.
-// AI must not silently turn flavour-specific requests into confirmed sales.
-const groupByAiId = {
-  MOCHI_OREO_CHEESE: 'MOCHI_OREO_CHEESE_CREAM',
-  MOCHI_OREO_CREAM: 'MOCHI_OREO_CHEESE_CREAM',
-  DAIFUKU_MOCHI_STRAWBERRY_WHIPCREAM: 'DAIFUKU_MOCHI_STRAWBERRY_WHIPCREAM_CHOCOCREAM',
-  DAIFUKU_MOCHI_STRAWBERRY_CHOCOCREAM: 'DAIFUKU_MOCHI_STRAWBERRY_WHIPCREAM_CHOCOCREAM',
-  SOFT_COOKIES_COKLAT_CHEESE: 'SOFT_COOKIES_CHEESE_PILIHAN',
-  SOFT_COOKIES_MATCHA_CHEESE: 'SOFT_COOKIES_CHEESE_PILIHAN',
-};
-
 const normalizeExtractedOrder = (payload) => {
   if (!payload || !Array.isArray(payload.items)) {
     throw new Error('Respons ekstraksi AI tidak sesuai kontrak.');
@@ -24,16 +12,10 @@ const normalizeExtractedOrder = (payload) => {
       unmatched.push('Ada item AI dengan menu_id atau qty tidak valid.');
       continue;
     }
-    const sku = groupByAiId[item.menu_id] || item.menu_id;
+    const sku = item.menu_id;
     const product = productBySku.get(sku);
     if (!product) {
       unmatched.push('SKU dari AI tidak terdaftar di POS: ' + item.menu_id);
-      continue;
-    }
-    if (groupByAiId[item.menu_id]) {
-      unmatched.push('Konfirmasi pilihan varian untuk ' + item.menu_id + ' sebelum transaksi.');
-      // Current transaction schema does not store a selected sub-variant.
-      // Do not put this item into the checkout-ready list.
       continue;
     }
     items.push({ sku, menu_id: item.menu_id, name: product.name, variant: product.variant, qty: item.qty, price: product.price });
