@@ -1,5 +1,10 @@
 const pool = require('../config/db');
-const httpError = require('../utils/httpError');
+
+const {
+  aggregateItems,
+  buildTransactionLines,
+  calculateTotal,
+} = require('../utils/transactionIntegrity');
 
 const formatTransaction = (row, items) => ({
   id: `TRX-${String(row.id).padStart(5, '0')}`,
@@ -33,51 +38,76 @@ const getTransactions = async (req, res, next) => {
   }
 };
 
+
 const createTransaction = async (req, res, next) => {
   const { items, payment, channel } = req.body;
+
+  // Validasi quantity sebelum mengambil koneksi database
+  let qtyBySku;
+
+  try {
+    qtyBySku = aggregateItems(items);
+  } catch (err) {
+    return next(err);
+  }
+
+  const skus = [...qtyBySku.keys()];
   const client = await pool.connect();
+
   try {
     await client.query('BEGIN');
 
-    // gabungkan SKU yang dobel, urutkan supaya lock konsisten
-    const qtyBySku = new Map();
-    for (const it of items) qtyBySku.set(it.sku, (qtyBySku.get(it.sku) || 0) + it.qty);
-    const skus = [...qtyBySku.keys()];
-
-    // FOR UPDATE: kunci baris produk selama transaksi berjalan, biar stok nggak balapan
+    // Kunci produk dengan urutan SKU yang konsisten
     const { rows: products } = await client.query(
-      'SELECT sku, name, variant, price, stock FROM products WHERE sku = ANY($1) ORDER BY sku FOR UPDATE',
+      `SELECT sku, name, variant, price, stock
+       FROM products
+       WHERE sku = ANY($1)
+       ORDER BY sku
+       FOR UPDATE`,
       [skus]
     );
 
-    const missing = skus.filter((s) => !products.some((p) => p.sku === s));
-    if (missing.length) throw httpError(404, `Produk tidak ditemukan: ${missing.join(', ')}`);
+    // Validasi produk, stok, harga, dan subtotal
+    const lines = buildTransactionLines(
+      products,
+      qtyBySku
+    );
 
-    const lines = products.map((p) => {
-      const qty = qtyBySku.get(p.sku);
-      if (p.stock < qty) {
-        throw httpError(409, `Stok ${p.name} (${p.variant}) tidak cukup. Tersedia ${p.stock}, diminta ${qty}`);
-      }
-      return { sku: p.sku, name: p.name, variant: p.variant, qty, price: p.price, subtotal: p.price * qty };
-    });
-    const total = lines.reduce((sum, l) => sum + l.subtotal, 0);
+    // Validasi total sebelum menyimpan transaksi
+    const total = calculateTotal(lines);
 
     const { rows: [trx] } = await client.query(
-      `INSERT INTO transactions (total, payment_method, payment_status, channel)
-       VALUES ($1, $2, 'paid', $3) RETURNING *`,
+      `INSERT INTO transactions
+        (total, payment_method, payment_status, channel)
+       VALUES ($1, $2, 'paid', $3)
+       RETURNING *`,
       [total, payment.method, channel]
     );
 
-    for (const l of lines) {
+    for (const line of lines) {
       await client.query(
-        `INSERT INTO transaction_items (transaction_id, sku, name, variant, qty, price, subtotal)
+        `INSERT INTO transaction_items
+          (transaction_id, sku, name, variant, qty, price, subtotal)
          VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-        [trx.id, l.sku, l.name, l.variant, l.qty, l.price, l.subtotal]
+        [
+          trx.id,
+          line.sku,
+          line.name,
+          line.variant,
+          line.qty,
+          line.price,
+          line.subtotal,
+        ]
       );
-      await client.query('UPDATE products SET stock = stock - $1 WHERE sku = $2', [l.qty, l.sku]);
+
+      await client.query(
+        'UPDATE products SET stock = stock - $1 WHERE sku = $2',
+        [line.qty, line.sku]
+      );
     }
 
     await client.query('COMMIT');
+
     res.status(200).json({
       status: 'success',
       message: 'Transaksi berhasil disimpan',
@@ -90,5 +120,6 @@ const createTransaction = async (req, res, next) => {
     client.release();
   }
 };
+
 
 module.exports = { getTransactions, createTransaction };
