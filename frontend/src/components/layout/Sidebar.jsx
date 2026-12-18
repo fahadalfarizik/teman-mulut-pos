@@ -12,9 +12,13 @@ function SidebarContent({
     <>
       <div className="flex h-18 items-center justify-between border-b border-border px-4">
         <div className="flex min-w-0 items-center gap-3">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-card bg-primary-soft font-bold text-primary">
-            TM
-          </div>
+          <img
+            src={`${import.meta.env.BASE_URL}branding/teman-mulut-logo.png`}
+            alt="Logo Teman Mulut"
+            width={48}
+            height={48}
+            className="size-12 shrink-0 rounded-full object-contain"
+          />
 
           {!compact && (
             <div className="min-w-0">
@@ -92,9 +96,15 @@ function SidebarContent({
             compact ? 'justify-center' : 'gap-3',
           ].join(' ')}
         >
-          <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-label font-bold text-primary">
-            TM
-          </div>
+
+        <img
+          src={`${import.meta.env.BASE_URL}branding/teman-mulut-logo.png`}
+          alt="Teman Mulut"
+          width={36}
+          height={36}
+          className="size-9 shrink-0 rounded-full object-contain"
+        />
+
 
           {!compact && (
             <div className="min-w-0">
