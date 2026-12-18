@@ -1,17 +1,26 @@
 
+import { useState } from 'react'
+
 import {
   Plus,
   Utensils,
+  Cake,
   CakeSlice,
   Cookie,
+  Package,
 } from 'lucide-react'
 
 import { formatRupiah } from '../utils/formatRupiah'
 
 const categoryIcons = {
   Dimsum: Utensils,
-  Pangsit: Utensils,
+  'Pangsit Ayam': Utensils,
   Mochi: Cookie,
+  'Mochi Mix Varian': Cookie,
+  'Mochi Birthday': Cake,
+  'Daifuku Mochi': Cookie,
+  'Dubai Chewy Mochi': Cookie,
+  'Soft Cookies': Cookie,
   Tiramisu: CakeSlice,
 }
 
@@ -19,8 +28,19 @@ export default function ProductCard({
   product,
   onAdd,
 }) {
-  const ProductIcon =
-    categoryIcons[product.category] || Utensils
+  const ProductIcon = Object.hasOwn(
+    categoryIcons,
+    product.category,
+  )
+    ? categoryIcons[product.category]
+    : Package
+
+  const [failedImage, setFailedImage] = useState(null)
+
+  const hasImage = Boolean(
+    product.image &&
+    failedImage !== product.image
+  )
 
   const stock = Number.isInteger(product.stock)
     ? product.stock
@@ -45,9 +65,11 @@ export default function ProductCard({
       }`}
     >
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-primary-soft">
-        {product.image ? (
+        {hasImage ? (
           <img
+            key={product.image}
             src={product.image}
+            onError={() => setFailedImage(product.image)}
             alt={`${product.name} ${product.variant}`}
             loading="lazy"
             className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
@@ -60,8 +82,12 @@ export default function ProductCard({
               aria-hidden="true"
             />
 
-            <span className="text-xs font-medium">
+            <span className="px-2 text-center text-xs font-medium">
               {product.category}
+            </span>
+
+            <span className="px-2 text-center text-xs text-text-secondary">
+              Foto tidak tersedia
             </span>
           </div>
         )}

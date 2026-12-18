@@ -30,6 +30,11 @@ import {
   getApiErrorMessage,
 } from '../services/api'
 import { formatRupiah } from '../utils/formatRupiah'
+import {
+  getProductCategories,
+  resolveProductCategory,
+  filterCatalogProducts,
+} from '../utils/productCatalog'
 
 function getCartIssues(cart, products) {
   const issues = []
@@ -107,6 +112,12 @@ export default function PosLayout({
         if (!active) return
 
         setProducts(result)
+        setSelectedCategory((previous) =>
+          resolveProductCategory(
+            previous,
+            getProductCategories(result),
+          )
+        )
         setProductsError('')
       } catch (error) {
         if (!active) return
@@ -270,28 +281,17 @@ export default function PosLayout({
   })
 
   // FILTER KATALOG
-  const filteredProducts = products.filter(
-    (product) => {
-      const query = searchQuery
-        .trim()
-        .toLowerCase()
+  const categories = getProductCategories(products)
 
-      const text = [
-        product.name,
-        product.variant,
-        product.category,
-      ]
-        .join(' ')
-        .toLowerCase()
+  const activeCategory = resolveProductCategory(
+    selectedCategory,
+    categories,
+  )
 
-      return (
-        text.includes(query) &&
-        (
-          selectedCategory === 'Semua' ||
-          product.category === selectedCategory
-        )
-      )
-    }
+  const filteredProducts = filterCatalogProducts(
+    products,
+    searchQuery,
+    activeCategory,
   )
 
   function resetFilters() {
@@ -439,6 +439,12 @@ export default function PosLayout({
       )
 
       setProducts(latestProducts)
+      setSelectedCategory((previous) =>
+        resolveProductCategory(
+          previous,
+          getProductCategories(latestProducts),
+        )
+      )
       setProductsError('')
 
       if (latestIssues.length > 0) {
@@ -925,7 +931,8 @@ export default function PosLayout({
           <ProductSearch
             searchQuery={searchQuery}
             setSearchQuery={setSearchQuery}
-            selectedCategory={selectedCategory}
+            categories={categories}
+            selectedCategory={activeCategory}
             setSelectedCategory={setSelectedCategory}
           />
 

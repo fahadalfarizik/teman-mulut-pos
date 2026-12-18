@@ -1,10 +1,10 @@
 
 import { Search, X } from 'lucide-react';
-import { PRODUCT_CATEGORIES } from '../data/products';
 
 export default function ProductSearch({
   searchQuery,
   setSearchQuery,
+  categories,
   selectedCategory,
   setSelectedCategory,
 }) {
@@ -23,7 +23,7 @@ export default function ProductSearch({
         <input
           type="search"
           aria-label="Cari produk"
-          placeholder="Cari nama produk..."
+          placeholder="Cari produk atau SKU..."
           value={searchQuery}
           onChange={(event) => setSearchQuery(event.target.value)}
           className="h-12 w-full rounded-lg border border-border bg-surface pl-12 pr-12 text-sm text-text-primary outline-none transition focus:border-primary focus:ring-2 focus:ring-primary-soft [&::-webkit-search-cancel-button]:hidden"
@@ -46,7 +46,7 @@ export default function ProductSearch({
         role="group"
         aria-label="Filter kategori"
       >
-        {PRODUCT_CATEGORIES.map((category) => {
+        {categories.map((category) => {
           const isActive = selectedCategory === category;
 
           return (

@@ -20,6 +20,15 @@ import {
 
 import { formatRupiah } from '../utils/formatRupiah'
 
+import ProductImage from '../components/ProductImage'
+
+import {
+  ALL_CATEGORY,
+  getProductCategories,
+  resolveProductCategory,
+  filterCatalogProducts,
+} from '../utils/productCatalog'
+
 const SORT_OPTIONS = [
   { value: 'name-asc', label: 'Nama A–Z' },
   { value: 'name-desc', label: 'Nama Z–A' },
@@ -29,17 +38,28 @@ const SORT_OPTIONS = [
 
 const CATEGORY_STYLES = {
   Dimsum: 'bg-primary-soft text-primary',
-  Pangsit: 'bg-info-soft text-info',
+  'Pangsit Ayam': 'bg-info-soft text-info',
   Mochi: 'bg-success-soft text-success',
+  'Mochi Mix Varian': 'bg-success-soft text-success',
+  'Mochi Birthday': 'bg-primary-soft text-primary',
+  'Daifuku Mochi': 'bg-success-soft text-success',
+  'Dubai Chewy Mochi': 'bg-warning-soft text-warning',
+  'Soft Cookies': 'bg-warning-soft text-warning',
   Tiramisu: 'bg-warning-soft text-warning',
 }
 
 function CategoryBadge({ category }) {
+  const categoryStyle = Object.hasOwn(
+    CATEGORY_STYLES,
+    category,
+  )
+    ? CATEGORY_STYLES[category]
+    : 'bg-background text-text-secondary'
+
   return (
     <span
       className={`inline-flex rounded-md px-2.5 py-1 text-xs font-semibold ${
-        CATEGORY_STYLES[category] ??
-        'bg-background text-text-secondary'
+        categoryStyle
       }`}
     >
       {category}
@@ -79,18 +99,11 @@ function ProductDetail({ product, onClose }) {
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-3">
-          {product.image ? (
-            <img
-              src={product.image}
-              alt={`Foto ${product.name}`}
-              loading="lazy"
-              className="size-14 shrink-0 rounded-lg object-cover"
-            />
-          ) : (
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
-              <Package size={23} aria-hidden="true" />
-            </span>
-          )}
+          <ProductImage
+            product={product}
+            variant="detail"
+            alt={`Foto ${product.name}`}
+          />
 
           <div className="min-w-0">
             <p className="text-xs font-semibold text-primary">
@@ -187,7 +200,7 @@ function ProductDetail({ product, onClose }) {
 
 export default function ProductManagementPage() {
   const [query, setQuery] = useState('')
-  const [category, setCategory] = useState('Semua')
+  const [category, setCategory] = useState(ALL_CATEGORY)
   const [sort, setSort] = useState('name-asc')
   const [selectedProductId, setSelectedProductId] =
     useState(null)
@@ -210,10 +223,10 @@ export default function ProductManagementPage() {
 
         setProducts(data)
         setCategory((current) =>
-          current === 'Semua' ||
-          data.some((item) => item.category === current)
-            ? current
-            : 'Semua'
+          resolveProductCategory(
+            current,
+            getProductCategories(data),
+          )
         )
         setSelectedProductId((current) =>
           data.some((item) => item.id === current)
@@ -238,13 +251,19 @@ export default function ProductManagementPage() {
     }
   }, [reloadKey])
 
-  const categories = [
-    ...new Set(
-      products.map((product) => product.category).filter(Boolean)
-    ),
-  ].sort((a, b) => a.localeCompare(b, 'id'))
+  const categories = getProductCategories(products)
+    .slice(1)
+    .sort((a, b) => a.localeCompare(b, 'id'))
 
-  const productCategories = ['Semua', ...categories]
+  const productCategories = [
+    ALL_CATEGORY,
+    ...categories,
+  ]
+
+  const activeCategory = resolveProductCategory(
+    category,
+    productCategories,
+  )
   const prices = products.map((product) => product.price)
 
   const minPrice = prices.length
@@ -256,27 +275,11 @@ export default function ProductManagementPage() {
     : null
 
   const filteredProducts = useMemo(() => {
-    const search = query.trim().toLowerCase()
-
-    const result = products.filter((product) => {
-      const matchesCategory =
-        category === 'Semua' ||
-        product.category === category
-
-      const searchableText = [
-        product.id,
-        product.name,
-        product.variant,
-        product.category,
-      ]
-        .join(' ')
-        .toLowerCase()
-
-      return (
-        matchesCategory &&
-        searchableText.includes(search)
-      )
-    })
+    const result = filterCatalogProducts(
+      products,
+      query,
+      activeCategory,
+    )
 
     return result.sort((a, b) => {
       if (sort === 'price-asc') {
@@ -299,7 +302,7 @@ export default function ProductManagementPage() {
         ? -compare || b.variant.localeCompare(a.variant, 'id')
         : compare || a.variant.localeCompare(b.variant, 'id')
     })
-  }, [products, query, category, sort])
+  }, [products, query, activeCategory, sort])
 
   const selectedProduct =
     products.find(
@@ -307,11 +310,11 @@ export default function ProductManagementPage() {
     ) ?? null
 
   const filtersActive =
-    query.trim() !== '' || category !== 'Semua'
+    query.trim() !== '' || activeCategory !== ALL_CATEGORY
 
   function resetFilters() {
     setQuery('')
-    setCategory('Semua')
+    setCategory(ALL_CATEGORY)
     setSort('name-asc')
   }
 
@@ -497,7 +500,7 @@ export default function ProductManagementPage() {
 
             <select
               id="product-category"
-              value={category}
+              value={activeCategory}
               onChange={(event) =>
                 setCategory(event.target.value)
               }
@@ -604,18 +607,10 @@ export default function ProductManagementPage() {
                   className="min-w-0 rounded-lg border border-border bg-background p-4"
                 >
                   <div className="flex items-start gap-3">
-                    {product.image ? (
-                      <img
-                        src={product.image}
-                        alt=""
-                        loading="lazy"
-                        className="size-16 shrink-0 rounded-lg object-cover"
-                      />
-                    ) : (
-                      <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
-                        <Package size={21} aria-hidden="true" />
-                      </span>
-                    )}
+                    <ProductImage
+                      product={product}
+                      variant="mobile"
+                    />
 
                     <div className="min-w-0 flex-1">
                       <h3 className="text-sm font-bold text-text-primary">
@@ -707,18 +702,10 @@ export default function ProductManagementPage() {
                     >
                       <td className="px-4 py-4">
                         <div className="flex items-center gap-3">
-                          {product.image ? (
-                            <img
-                              src={product.image}
-                              alt=""
-                              loading="lazy"
-                              className="size-12 shrink-0 rounded-lg object-cover"
-                            />
-                          ) : (
-                            <span className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
-                              <Package size={20} aria-hidden="true" />
-                            </span>
-                          )}
+                          <ProductImage
+                            product={product}
+                            variant="table"
+                          />
 
                           <div className="min-w-0">
                             <p className="text-sm font-semibold text-text-primary">
