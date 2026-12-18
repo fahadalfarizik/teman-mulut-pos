@@ -1,5 +1,6 @@
-
 import axios from 'axios'
+import { getProductImage } from '../data/productImages'
+
 
 const api = axios.create({
   baseURL:
@@ -66,7 +67,7 @@ export async function fetchProducts() {
     category: product.category,
     price: product.price,
     stock: product.stock,
-    image: null,
+    image: getProductImage(product.sku),
   }))
 }
 
