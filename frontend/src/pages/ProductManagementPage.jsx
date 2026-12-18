@@ -1,5 +1,5 @@
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   ArrowUpDown,
   Eye,
@@ -14,9 +14,9 @@ import {
 } from 'lucide-react'
 
 import {
-  PRODUCTS,
-  PRODUCT_CATEGORIES,
-} from '../data/products'
+  fetchProducts,
+  getApiErrorMessage,
+} from '../services/api'
 
 import { formatRupiah } from '../utils/formatRupiah'
 
@@ -79,9 +79,18 @@ function ProductDetail({ product, onClose }) {
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-3">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
-            <Package size={23} aria-hidden="true" />
-          </span>
+          {product.image ? (
+            <img
+              src={product.image}
+              alt={`Foto ${product.name}`}
+              loading="lazy"
+              className="size-14 shrink-0 rounded-lg object-cover"
+            />
+          ) : (
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
+              <Package size={23} aria-hidden="true" />
+            </span>
+          )}
 
           <div className="min-w-0">
             <p className="text-xs font-semibold text-primary">
@@ -148,6 +157,17 @@ function ProductDetail({ product, onClose }) {
             {formatRupiah(product.price)}
           </p>
         </div>
+
+        <div className="rounded-lg bg-background p-3">
+          <p className="text-xs text-text-secondary">
+            Stok saat dimuat
+          </p>
+          <p className="mt-1 text-lg font-bold text-text-primary">
+            {product.stock > 0
+              ? `${product.stock} unit`
+              : 'Habis'}
+          </p>
+        </div>
       </div>
 
       <p className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-text-secondary">
@@ -157,9 +177,9 @@ function ProductDetail({ product, onClose }) {
           aria-hidden="true"
         />
 
-        Informasi ini diambil dari katalog lokal.
-        Pengeditan produk, stok, dan penyimpanan ke database
-        belum tersedia pada tahap ini.
+        Informasi ini dibaca dari PostgreSQL melalui API Express.
+        Pengeditan produk dan stok belum tersedia
+        dari halaman ini.
       </p>
     </section>
   )
@@ -172,11 +192,60 @@ export default function ProductManagementPage() {
   const [selectedProductId, setSelectedProductId] =
     useState(null)
 
-  const categories = PRODUCT_CATEGORIES.filter(
-    (item) => item !== 'Semua'
-  )
+  const [products, setProducts] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [reloadKey, setReloadKey] = useState(0)
 
-  const prices = PRODUCTS.map((product) => product.price)
+  useEffect(() => {
+    let active = true
+
+    async function loadProducts() {
+      setLoading(true)
+      setError('')
+
+      try {
+        const data = await fetchProducts()
+        if (!active) return
+
+        setProducts(data)
+        setCategory((current) =>
+          current === 'Semua' ||
+          data.some((item) => item.category === current)
+            ? current
+            : 'Semua'
+        )
+        setSelectedProductId((current) =>
+          data.some((item) => item.id === current)
+            ? current
+            : null
+        )
+      } catch (fetchError) {
+        if (!active) return
+
+        setProducts([])
+        setSelectedProductId(null)
+        setError(getApiErrorMessage(fetchError))
+      } finally {
+        if (active) setLoading(false)
+      }
+    }
+
+    loadProducts()
+
+    return () => {
+      active = false
+    }
+  }, [reloadKey])
+
+  const categories = [
+    ...new Set(
+      products.map((product) => product.category).filter(Boolean)
+    ),
+  ].sort((a, b) => a.localeCompare(b, 'id'))
+
+  const productCategories = ['Semua', ...categories]
+  const prices = products.map((product) => product.price)
 
   const minPrice = prices.length
     ? Math.min(...prices)
@@ -189,7 +258,7 @@ export default function ProductManagementPage() {
   const filteredProducts = useMemo(() => {
     const search = query.trim().toLowerCase()
 
-    const result = PRODUCTS.filter((product) => {
+    const result = products.filter((product) => {
       const matchesCategory =
         category === 'Semua' ||
         product.category === category
@@ -230,10 +299,10 @@ export default function ProductManagementPage() {
         ? -compare || b.variant.localeCompare(a.variant, 'id')
         : compare || a.variant.localeCompare(b.variant, 'id')
     })
-  }, [query, category, sort])
+  }, [products, query, category, sort])
 
   const selectedProduct =
-    PRODUCTS.find(
+    products.find(
       (product) => product.id === selectedProductId
     ) ?? null
 
@@ -252,6 +321,37 @@ export default function ProductManagementPage() {
     )
   }
 
+  if (loading) {
+    return (
+      <div
+        role="status"
+        className="mx-auto w-full max-w-7xl p-6 text-sm text-text-secondary"
+      >
+        Memuat katalog produk dari PostgreSQL...
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <section className="mx-auto w-full max-w-7xl space-y-4 p-6">
+        <h1 className="text-2xl font-bold text-text-primary">
+          Gagal memuat katalog produk
+        </h1>
+        <p role="alert" className="text-sm text-text-secondary">
+          {error}
+        </p>
+        <button
+          type="button"
+          onClick={() => setReloadKey((value) => value + 1)}
+          className="min-h-11 rounded-lg bg-primary px-5 text-sm font-semibold text-on-primary hover:bg-primary-hover"
+        >
+          Coba Lagi
+        </button>
+      </section>
+    )
+  }
+
   return (
     <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
       {/* HEADER */}
@@ -267,8 +367,8 @@ export default function ProductManagementPage() {
 
         <p className="max-w-2xl text-sm leading-relaxed text-text-secondary">
           Telusuri, filter, dan periksa detail SKU
-          Teman Mulut. Informasi produk menggunakan
-          katalog lokal aplikasi.
+          Teman Mulut. Informasi produk dimuat
+          langsung dari backend PostgreSQL.
         </p>
       </header>
 
@@ -285,14 +385,14 @@ export default function ProductManagementPage() {
 
         <div>
           <p className="text-sm font-semibold text-primary">
-            Mode katalog lokal
+            Katalog PostgreSQL (baca saja)
           </p>
 
           <p className="mt-1 text-xs leading-relaxed text-primary">
-            Pencarian, filter, dan detail produk sudah aktif.
-            Perubahan harga, penambahan produk, penghapusan,
-            dan pengelolaan stok memerlukan integrasi backend.
-            Tidak ada data yang diubah dari halaman ini.
+            Produk dan harga diambil dari API Express.
+            Pencarian, filter, dan detail sudah tersedia.
+            Fitur tambah, ubah, dan hapus belum tersedia.
+            Halaman ini tidak mengubah database.
           </p>
         </div>
       </div>
@@ -304,9 +404,9 @@ export default function ProductManagementPage() {
       >
         <StatCard
           title="Total SKU"
-          value={String(PRODUCTS.length)}
+          value={String(products.length)}
           icon={Package}
-          description="Produk katalog lokal"
+          description="Produk dari PostgreSQL"
         />
 
         <StatCard
@@ -349,7 +449,7 @@ export default function ProductManagementPage() {
 
             <p className="mt-1 text-xs text-text-secondary">
               Menampilkan {filteredProducts.length} dari{' '}
-              {PRODUCTS.length} SKU
+              {products.length} SKU
             </p>
           </div>
 
@@ -403,7 +503,7 @@ export default function ProductManagementPage() {
               }
               className="min-h-12 w-full rounded-lg border border-border bg-surface px-3 text-sm text-text-primary focus:border-primary focus:outline-2 focus:outline-offset-2 focus:outline-primary"
             >
-              {PRODUCT_CATEGORIES.map((item) => (
+              {productCategories.map((item) => (
                 <option key={item} value={item}>
                   {item}
                 </option>
@@ -504,9 +604,18 @@ export default function ProductManagementPage() {
                   className="min-w-0 rounded-lg border border-border bg-background p-4"
                 >
                   <div className="flex items-start gap-3">
-                    <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
-                      <Package size={21} aria-hidden="true" />
-                    </span>
+                    {product.image ? (
+                      <img
+                        src={product.image}
+                        alt=""
+                        loading="lazy"
+                        className="size-16 shrink-0 rounded-lg object-cover"
+                      />
+                    ) : (
+                      <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
+                        <Package size={21} aria-hidden="true" />
+                      </span>
+                    )}
 
                     <div className="min-w-0 flex-1">
                       <h3 className="text-sm font-bold text-text-primary">
@@ -532,6 +641,12 @@ export default function ProductManagementPage() {
                       {formatRupiah(product.price)}
                     </span>
                   </div>
+
+                  <p className="mt-3 text-xs font-semibold text-text-secondary">
+                    Stok: {product.stock > 0
+                      ? `${product.stock} unit`
+                      : 'Habis'}
+                  </p>
 
                   <button
                     type="button"
@@ -575,6 +690,10 @@ export default function ProductManagementPage() {
                     </th>
 
                     <th scope="col" className="px-4 py-3 text-right">
+                      Stok
+                    </th>
+
+                    <th scope="col" className="px-4 py-3 text-right">
                       Aksi
                     </th>
                   </tr>
@@ -587,13 +706,29 @@ export default function ProductManagementPage() {
                       className="align-middle hover:bg-background"
                     >
                       <td className="px-4 py-4">
-                        <p className="text-sm font-semibold text-text-primary">
-                          {product.name}
-                        </p>
+                        <div className="flex items-center gap-3">
+                          {product.image ? (
+                            <img
+                              src={product.image}
+                              alt=""
+                              loading="lazy"
+                              className="size-12 shrink-0 rounded-lg object-cover"
+                            />
+                          ) : (
+                            <span className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
+                              <Package size={20} aria-hidden="true" />
+                            </span>
+                          )}
 
-                        <p className="mt-1 text-xs text-text-secondary">
-                          {product.variant}
-                        </p>
+                          <div className="min-w-0">
+                            <p className="text-sm font-semibold text-text-primary">
+                              {product.name}
+                            </p>
+                            <p className="mt-1 text-xs text-text-secondary">
+                              {product.variant}
+                            </p>
+                          </div>
+                        </div>
                       </td>
 
                       <td className="px-4 py-4">
@@ -610,6 +745,12 @@ export default function ProductManagementPage() {
 
                       <td className="whitespace-nowrap px-4 py-4 text-right text-sm font-bold text-primary">
                         {formatRupiah(product.price)}
+                      </td>
+
+                      <td className="whitespace-nowrap px-4 py-4 text-right text-sm font-semibold text-text-primary">
+                        {product.stock > 0
+                          ? `${product.stock} unit`
+                          : 'Habis'}
                       </td>
 
                       <td className="px-4 py-4 text-right">
@@ -644,7 +785,7 @@ export default function ProductManagementPage() {
         <p className="mt-5 border-t border-border pt-4 text-xs leading-relaxed text-text-secondary">
           Seluruh informasi bersumber dari{' '}
           <code className="font-mono">
-            src/data/products.js
+            GET /api/products
           </code>.
           Tidak ada operasi tambah, ubah, atau hapus
           yang dijalankan oleh halaman ini.

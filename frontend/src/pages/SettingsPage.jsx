@@ -129,7 +129,7 @@ export default function SettingsPage({
 
             <span className="mt-3 inline-flex items-center gap-2 rounded-full bg-primary-soft px-3 py-1 text-xs font-semibold text-primary">
               <Activity size={14} aria-hidden="true" />
-              Frontend Demo
+              POS + Backend
             </span>
           </div>
         </div>
@@ -155,7 +155,7 @@ export default function SettingsPage({
             </p>
 
             <p className="mt-2 text-sm font-semibold text-text-primary">
-              Simulasi lokal
+              Pengembangan lokal
             </p>
           </div>
         </div>
@@ -259,7 +259,7 @@ export default function SettingsPage({
               </h2>
 
               <p className="mt-1 text-xs text-text-secondary">
-                Berdasarkan transaksi demo saat ini.
+                Berdasarkan transaksi pada sesi aplikasi ini.
               </p>
             </div>
           </div>
@@ -287,7 +287,7 @@ export default function SettingsPage({
 
             <div className="border-t border-border pt-4">
               <dt className="text-sm text-text-secondary">
-                Total transaksi simulasi
+                Total transaksi sesi ini
               </dt>
 
               <dd
@@ -334,7 +334,7 @@ export default function SettingsPage({
           <StatusRow
             icon={CheckCircle2}
             title="Kasir POS"
-            description="Katalog, keranjang, dan checkout simulasi tersedia."
+            description="Katalog backend, keranjang, dan checkout tersedia."
             status="Tersedia"
             positive
           />
@@ -350,15 +350,15 @@ export default function SettingsPage({
           <StatusRow
             icon={Clock3}
             title="Riwayat Transaksi"
-            description="Transaksi disimpan sementara dalam state React selama sesi aplikasi."
-            status="Sementara"
+            description="Riwayat transaksi dimuat dari PostgreSQL. Ringkasan sesi dihitung secara lokal."
+            status="Terintegrasi"
           />
 
           <StatusRow
             icon={Database}
             title="Backend Express"
-            description="Frontend belum terhubung ke API transaksi dan produk."
-            status="Belum terintegrasi"
+            description="Frontend menggunakan API produk dan transaksi Express.js."
+            status="Terintegrasi"
           />
 
           <StatusRow
@@ -371,8 +371,8 @@ export default function SettingsPage({
           <StatusRow
             icon={ShieldCheck}
             title="Pembayaran"
-            description="Tunai dan QRIS hanya merupakan simulasi; QRIS memerlukan pemeriksaan manual."
-            status="Mode demo"
+            description="Transaksi tunai dan QRIS dicatat ke backend. QRIS memerlukan konfirmasi manual."
+            status="Konfirmasi manual"
           />
         </div>
       </section>
