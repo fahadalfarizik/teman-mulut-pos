@@ -101,7 +101,7 @@ async function seedProducts(
           product.variant,
           product.category,
           product.price,
-          stock
+          product.requires_variant_confirmation === true ? 0 : stock
         ]
       );
     }

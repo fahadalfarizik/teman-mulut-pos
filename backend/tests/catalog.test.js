@@ -50,8 +50,8 @@ const bySku = new Map(
   PRODUCTS.map(p => [p.sku, p])
 );
 
-test('CAT-01: contains exactly 29 products', () => {
-  assert.equal(PRODUCTS.length, 29);
+test('CAT-01: contains exactly 35 products', () => {
+  assert.equal(PRODUCTS.length, 35);
 });
 
 test('CAT-02: contains no duplicate SKUs', () => {
@@ -102,9 +102,9 @@ test('CAT-08: contains all 17 new SKUs and prices', () => {
   }
 });
 
-test('CAT-09: excludes six unconfirmed variants', () => {
+test('CAT-09: marks six unconfirmed variants as pending', () => {
   for (const sku of PENDING_SKUS) {
-    assert.equal(bySku.has(sku), false, sku);
+    assert.equal(bySku.get(sku)?.requires_variant_confirmation, true, sku);
   }
 });
 
@@ -121,9 +121,9 @@ test('CAT-10: matches expected category distribution', () => {
     'Mochi Mix Varian': 2,
     'Mochi Birthday': 2,
     Tiramisu: 2,
-    Mochi: 4,
-    'Daifuku Mochi': 6,
-    'Soft Cookies': 4,
+    Mochi: 6,
+    'Daifuku Mochi': 8,
+    'Soft Cookies': 6,
     'Dubai Chewy Mochi': 3
   });
 });

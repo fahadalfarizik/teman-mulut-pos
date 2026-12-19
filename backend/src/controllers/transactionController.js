@@ -52,10 +52,16 @@ const createTransaction = async (req, res, next) => {
   }
 
   const skus = [...qtyBySku.keys()];
-  const client = await pool.connect();
+  let client;
+  let transactionStarted = false;
+  let releaseError;
 
   try {
+    client = await pool.connect();
+
     await client.query('BEGIN');
+
+    transactionStarted = true;
 
     // Kunci produk dengan urutan SKU yang konsisten
     const { rows: products } = await client.query(
@@ -107,6 +113,7 @@ const createTransaction = async (req, res, next) => {
     }
 
     await client.query('COMMIT');
+    transactionStarted = false;
 
     res.status(200).json({
       status: 'success',
@@ -114,10 +121,25 @@ const createTransaction = async (req, res, next) => {
       data: formatTransaction(trx, lines),
     });
   } catch (err) {
-    await client.query('ROLLBACK');
+    if (client && transactionStarted) {
+      try {
+        await client.query('ROLLBACK');
+      } catch (rollbackError) {
+        releaseError = rollbackError;
+      }
+    } else if (client) {
+      releaseError = err;
+    }
+
     next(err);
   } finally {
-    client.release();
+    if (client) {
+      if (releaseError) {
+        client.release(releaseError);
+      } else {
+        client.release();
+      }
+    }
   }
 };
 

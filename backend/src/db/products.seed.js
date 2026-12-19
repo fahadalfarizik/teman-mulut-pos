@@ -1,7 +1,3 @@
-// Catalog synchronized from AI commit 54ecc98.
-// Six unconfirmed variants are intentionally excluded.
-// Existing names, variants, and prices are preserved.
-
 module.exports = [
   {
     "sku": "DIMSUM_ORIGINAL_4",
@@ -205,5 +201,53 @@ module.exports = [
     "variant": "Satuan",
     "category": "Dubai Chewy Mochi",
     "price": 25000
+  },
+  {
+    "sku": "MOCHI_OREO_CHEESE",
+    "name": "Mochi Oreo Cheese",
+    "variant": "Satuan",
+    "category": "Mochi",
+    "price": 7000,
+    "requires_variant_confirmation": true
+  },
+  {
+    "sku": "MOCHI_OREO_CREAM",
+    "name": "Mochi Oreo Cream",
+    "variant": "Satuan",
+    "category": "Mochi",
+    "price": 7000,
+    "requires_variant_confirmation": true
+  },
+  {
+    "sku": "DAIFUKU_MOCHI_STRAWBERRY_WHIPCREAM",
+    "name": "Daifuku Mochi Strawberry Whipcream",
+    "variant": "Satuan",
+    "category": "Daifuku Mochi",
+    "price": 6000,
+    "requires_variant_confirmation": true
+  },
+  {
+    "sku": "DAIFUKU_MOCHI_STRAWBERRY_CHOCOCREAM",
+    "name": "Daifuku Mochi Strawberry Chococream",
+    "variant": "Satuan",
+    "category": "Daifuku Mochi",
+    "price": 6000,
+    "requires_variant_confirmation": true
+  },
+  {
+    "sku": "SOFT_COOKIES_COKLAT_CHEESE",
+    "name": "Soft Cookies Coklat Cheese",
+    "variant": "Satuan",
+    "category": "Soft Cookies",
+    "price": 10000,
+    "requires_variant_confirmation": true
+  },
+  {
+    "sku": "SOFT_COOKIES_MATCHA_CHEESE",
+    "name": "Soft Cookies Matcha Cheese",
+    "variant": "Satuan",
+    "category": "Soft Cookies",
+    "price": 10000,
+    "requires_variant_confirmation": true
   }
 ];

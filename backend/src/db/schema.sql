@@ -26,3 +26,28 @@ CREATE TABLE IF NOT EXISTS transaction_items (
   price          INTEGER NOT NULL,
   subtotal       INTEGER NOT NULL
 );
+-- Prevent unconfirmed catalog variants from being sold.
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1
+    FROM pg_constraint
+    WHERE conname = 'products_pending_variants_zero_stock'
+      AND conrelid = 'public.products'::regclass
+  ) THEN
+    ALTER TABLE public.products
+    ADD CONSTRAINT products_pending_variants_zero_stock
+    CHECK (
+      sku NOT IN (
+        'MOCHI_OREO_CHEESE',
+        'MOCHI_OREO_CREAM',
+        'DAIFUKU_MOCHI_STRAWBERRY_WHIPCREAM',
+        'DAIFUKU_MOCHI_STRAWBERRY_CHOCOCREAM',
+        'SOFT_COOKIES_COKLAT_CHEESE',
+        'SOFT_COOKIES_MATCHA_CHEESE'
+      )
+      OR stock = 0
+    );
+  END IF;
+END
+$$;

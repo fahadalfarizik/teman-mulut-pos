@@ -149,7 +149,7 @@ test('SEED-12: rejects invalid stock before connecting', async () => {
   assert.equal(mock.getConnectCount(), 0);
 });
 
-test('SEED-13: commits all 29 products atomically', async () => {
+test('SEED-13: commits all 35 products atomically', async () => {
   const mock = createMockPool();
 
   const count = await seedProducts(
@@ -158,15 +158,15 @@ test('SEED-13: commits all 29 products atomically', async () => {
     100
   );
 
-  assert.equal(count, 29);
+  assert.equal(count, 35);
   assert.equal(mock.getConnectCount(), 1);
-  assert.equal(mock.calls.length, 31);
+  assert.equal(mock.calls.length, 37);
   assert.equal(mock.calls[0].sql, 'BEGIN');
   assert.equal(mock.calls.at(-1).sql, 'COMMIT');
 
   const inserts = mock.calls.slice(1, -1);
 
-  assert.equal(inserts.length, 29);
+  assert.equal(inserts.length, 35);
 
   for (const call of inserts) {
     assert.match(call.sql, /^INSERT INTO products/);
