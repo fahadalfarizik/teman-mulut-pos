@@ -1,0 +1,7 @@
+text,intent,alasan
+kombinasi favorit pelanggan apa sih kak,rekomendasi_paket,mirip val/test
+makasih ya kak,lainnya,mirip val/test
+pangsit ayam digabung apa enaknya? bujet 55 ribu,rekomendasi_paket,mirip val/test
+hari ini hujan gak ya di sumedang,lainnya,mirip val/test
+dimsumnya dingin,keluhan,mirip val/test
+ready gak dimsum ori hari ini?,tanya_produk,mirip val/test

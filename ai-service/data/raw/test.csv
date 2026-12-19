@@ -1,0 +1,66 @@
+text,intent,source
+pesenan kaya kmrn,pemesanan,sintetis_llm
+"punten, cuaca isuk bakal hujan teu ya teh",lainnya,sintetis_llm
+Prabowo presiden Indonesia?,lainnya,manual
+"HUJAN DERES BGTT yaa sumedang hari ini, besok cerah gak sih",lainnya,sintetis_llm
+kalo tiramisu tahan brp jam di suhu ruang min,tanya_produk,manual
+Tadi pagi saya baca berita soal kenaikan harga beras. Menurut kamu kenapa harganya bisa naik terus ya?,lainnya,sintetis_llm
+paket hemat buat berdua di bawah 50 ribu ada apa aja,rekomendasi_paket,manual
+rekomen menu yg gurih sm gak pedes dong kak budget 60k,rekomendasi_paket,manual
+"abdi pesen tiramisu classic 2 box nya, punten teh",pemesanan,sintetis_llm
+yg gurih gurih 35k,rekomendasi_paket,sintetis_llm
+TIRAMISU 1 CUP ISINYA BERAPA GRAM KAK,tanya_produk,sintetis_llm
+MAU BELI TIRAMISU 2 SM DIMSUM MENTAI 1 BUAT SKRG,pemesanan,manual
+dimsm mentai pedes gk,tanya_produk,sintetis_llm
+pangsit ayamnya pedes gk buat anak kecil soalnya,tanya_produk,manual
+"Ibu saya punya alergi seafood. Dimsum mentai ada campuran udang atau ikan gak ya, mohon dijelaskan.",tanya_produk,sintetis_llm
+"mau yg anti pedes yaa kak, dimsum rasa apa yg aman bgtt?",rekomendasi_paket,sintetis_llm
+punten min mochi mix isi brp pcs ya,tanya_produk,manual
+skor persib semalam brp,lainnya,manual
+ada stok gk mochi mix,tanya_produk,sintetis_llm
+order dimsum mentai 1 pangsit ayam 2 jgn trlalu pedes sausnya,pemesanan,manual
+min mau pesen dimsum ori 2 sm mochi mix 1 kirim ke parakanmuncang,pemesanan,manual
+Besok saya mau ikut lomba puisi di sekolah. Tolong buatin puisi tentang persahabatan yang tidak terlalu panjang ya.,lainnya,sintetis_llm
+tiramisu classic msh ready gak hari ini,tanya_produk,manual
+"kemasan dimsum keju na sobek, isina berantakan mah teh",keluhan,sintetis_llm
+bs pake qris gk,tanya_produk,sintetis_llm
+lowongan kerja part time di teman mulut ada gak min,lainnya,manual
+"abdi mau pesen teh, punten",pemesanan,sintetis_llm
+"Halo kaak, order pangsit ayam 2 porsi tidak pedas yaa",pemesanan,sintetis_llm
+"punten kang, mau mochi birthday 1 buat besok mah",pemesanan,sintetis_llm
+pangsit ayam bau gk enak,keluhan,sintetis_llm
+favorit pelanggan apa sih,rekomendasi_paket,sintetis_llm
+"Dua porsi dimsum mentai saya pesan tapi cuma datang satu. Tolong dicek kembali ya, saya sudah tunggu dari tadi.",keluhan,sintetis_llm
+Tadi di tv ada acara masak yang seru banget. Kamu tahu gak siapa juri tetapnya?,lainnya,sintetis_llm
+udah tf dr tadi tp pesenan blm diproses2 juga,keluhan,manual
+"Saya sudah beberapa kali beli dimsum original saja. Sekarang ingin coba kombinasi lain dengan bujet 80 ribu, apa yang kakak sarankan?",rekomendasi_paket,sintetis_llm
+DIMSUM KEJU SAMA MOCHI COCOK GAK DIPAKETIN???,rekomendasi_paket,sintetis_llm
+KAK INI YG DATENG DIMSUM ORI PADAHAL SY PESEN MENTAI,keluhan,manual
+skor persib smalem brp,lainnya,sintetis_llm
+punya uang 100rb enaknya ambil menu apa aja biar komplit,rekomendasi_paket,manual
+dimsm keju sama mochi cocok gak buat brdua,rekomendasi_paket,sintetis_llm
+gajih damel di dieu teh sabaraha nya?,lainnya,sintetis_llm
+bntuin tgs mtk dong,lainnya,sintetis_llm
+tiramsu ready gk skrg,tanya_produk,sintetis_llm
+kombinasi dimsm mentai sm apa biar gak enek,rekomendasi_paket,sintetis_llm
+"Dari pagi sudah transfer dan kirim bukti ke sini. Sampai sore belum ada yang membalas, pesanan juga belum jelas.",keluhan,sintetis_llm
+KOK PESENAN AKU BELUM DATENG SIH!!,keluhan,sintetis_llm
+bujet 35rb cukup buat dimsum sama dessert gak min,rekomendasi_paket,manual
+saus mentainya tumpah semua di plastik belanjaan kak parah bgt,keluhan,manual
+ongkir ke Jatinangor berapa?,tanya_produk,manual
+Aku pesen mochi birthday kok yg dateng mochi mix yaa,keluhan,sintetis_llm
+KAK DIMSUM KEJU READY GAK HARI INI???,tanya_produk,sintetis_llm
+Besok pagi ada arisan di rumah. Dimsum keju sama mentai biasanya ready dari pagi atau habis duluan ya?,tanya_produk,sintetis_llm
+tiramisunya asem bgt kayak udah basi min gimana sih,keluhan,manual
+Mau pesen dongg kaak 🙏,pemesanan,sintetis_llm
+pesen pangsit ayam 4 porsi kak,pemesanan,manual
+kok total tagihan di nota beda sm yg tadi diitung di chat ya,keluhan,manual
+beli bahan tepung mochi sama saus mentainya merk apa kak,lainnya,manual
+"pesen dimsum mentai 2 sama mochi mix 2 yaa kaak, sausnya dipisah 😋",pemesanan,sintetis_llm
+"Teman kantor minta traktir sebagai tanda terima kasih. Kami berenam, bujet 150rb, sebaiknya saya pesan paket apa ya?",rekomendasi_paket,sintetis_llm
+cuaca di sumedang hari ini bakal hujan gak ya,lainnya,manual
+kak aku mau tiramisu classic 3 box ya,pemesanan,manual
+"Buat bekal anak, saya pesan dimsum ori. Pas dibuka sudah dingin dan keras, jadi anak saya tidak mau makan.",keluhan,sintetis_llm
+bingung milih menu kasih saran kombinasi paling favorit dong,rekomendasi_paket,manual
+"dimsum mentai 4 teh atuh, sausnya pisah mah, hatur nuhun",pemesanan,sintetis_llm
+"Pesenan telat bgtt, acaranya udah mau mulai nih 😤",keluhan,sintetis_llm

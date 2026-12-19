@@ -1,0 +1,727 @@
+{
+  "catalog_name": "Teman Mulut",
+  "schema_version": "1.0-draft",
+  "currency": "IDR",
+  "data_source": {
+    "type": "primary_umkm_price_list",
+    "images": [
+      "pricelist 1.webp",
+      "pricelist 2.webp"
+    ],
+    "price_effective_date": null,
+    "transcription_note": "Nama, harga, kategori dan isi paket ditranskripsi dari gambar UMKM. menu_id dan aliases adalah usulan teknis, bukan kode resmi UMKM. Tiga baris bertanda garis miring dipisah menjadi pilihan varian sementara. Konfirmasi masing-masing sebelum penggunaan produksi."
+  },
+  "usage_notes": [
+    "price adalah harga untuk satu unit jual sesuai tercantum; bukan harga per potong paket.",
+    "pack_size adalah jumlah isi unit jual jika eksplisit tercantum; null berarti tidak diketahui.",
+    "stock dan available belum diketahui dari price list; null bukan berarti stok habis atau tersedia.",
+    "description dan attributes belum tersedia; jangan menebak bahan, tingkat pedas, rasa atau alergen.",
+    "qty pada pesanan berarti jumlah unit jual, bukan jumlah potong di dalam paket.",
+    "Nama umum seperti mochi mix, dimsum original, tiramisu, soft cookies dan original bisa ambigu; tanyakan varian/ukuran pada kasir sebelum memilih menu_id.",
+    "Pemetaan ID antara katalog AI dan database Full-stack harus disepakati; ID mock lama bukan ID SKU final.",
+    "Harga dan ketersediaan wajib dikonfirmasi dari sumber resmi sebelum transaksi."
+  ],
+  "products": [
+    {
+      "menu_id": "DIMSUM_ORIGINAL_4",
+      "name": "Dimsum Original Isi 4",
+      "aliases": [
+        "dimsum original isi empat",
+        "dimsum ori isi 4"
+      ],
+      "category": "Dimsum",
+      "price": 15000,
+      "pack_size": 4,
+      "stock": null,
+      "available": null,
+      "description": null,
+      "attributes": [],
+      "note": null,
+      "requires_variant_confirmation": false,
+      "source": {
+        "image": "pricelist 1.webp",
+        "listing": "Original isi 4"
+      }
+    },
+    {
+      "menu_id": "DIMSUM_ORIGINAL_6",
+      "name": "Dimsum Original Isi 6",
+      "aliases": [
+        "dimsum original isi enam",
+        "dimsum ori isi 6"
+      ],
+      "category": "Dimsum",
+      "price": 25000,
+      "pack_size": 6,
+      "stock": null,
+      "available": null,
+      "description": null,
+      "attributes": [],
+      "note": null,
+      "requires_variant_confirmation": false,
+      "source": {
+        "image": "pricelist 1.webp",
+        "listing": "Original isi 6"
+      }
+    },
+    {
+      "menu_id": "DIMSUM_MENTAI_6",
+      "name": "Dimsum Mentai Isi 6",
+      "aliases": [
+        "dimsum mentai",
+        "dimsum mentai isi enam"
+      ],
+      "category": "Dimsum",
+      "price": 30000,
+      "pack_size": 6,
+      "stock": null,
+      "available": null,
+      "description": null,
+      "attributes": [],
+      "note": null,
+      "requires_variant_confirmation": false,
+      "source": {
+        "image": "pricelist 1.webp",
+        "listing": "Mentai isi 6"
+      }
+    },
+    {
+      "menu_id": "DIMSUM_GORENG_KEJU_2",
+      "name": "Dimsum Goreng Keju Isi 2",
+      "aliases": [
+        "dimsum goreng keju",
+        "dimsum goreng keju isi dua"
+      ],
+      "category": "Dimsum",
+      "price": 16000,
+      "pack_size": 2,
+      "stock": null,
+      "available": null,
+      "description": null,
+      "attributes": [],
+      "note": null,
+      "requires_variant_confirmation": false,
+      "source": {
+        "image": "pricelist 1.webp",
+        "listing": "Goreng Keju isi 2"
+      }
+    },
+    {
+      "menu_id": "PANGSIT_AYAM_KUAH_7",
+      "name": "Pangsit Ayam Kuah Isi 7",
+      "aliases": [
+        "pangsit ayam kuah",
+        "pangsit kuah"
+      ],
+      "category": "Pangsit Ayam",
+      "price": 15000,
+      "pack_size": 7,
+      "stock": null,
+      "available": null,
+      "description": null,
+      "attributes": [],
+      "note": null,
+      "requires_variant_confirmation": false,
+      "source": {
+        "image": "pricelist 1.webp",
+        "listing": "Kuah isi 7"
+      }
+    },
+    {
+      "menu_id": "PANGSIT_AYAM_GORENG_7",
+      "name": "Pangsit Ayam Goreng Isi 7",
+      "aliases": [
+        "pangsit ayam goreng",
+        "pangsit goreng"
+      ],
+      "category": "Pangsit Ayam",
+      "price": 15000,
+      "pack_size": 7,
+      "stock": null,
+      "available": null,
+      "description": null,
+      "attributes": [],
+      "note": null,
+      "requires_variant_confirmation": false,
+      "source": {
+        "image": "pricelist 1.webp",
+        "listing": "Goreng isi 7"
+      }
+    },
+    {
+      "menu_id": "MOCHI_MIX_3",
+      "name": "Mochi Mix Varian Isi 3",
+      "aliases": [
+        "mochi mix isi 3",
+        "mochi mix isi tiga"
+      ],
+      "category": "Mochi Mix Varian",
+      "price": 20000,
+      "pack_size": 3,
+      "stock": null,
+      "available": null,
+      "description": null,
+      "attributes": [],
+      "note": null,
+      "requires_variant_confirmation": false,
+      "source": {
+        "image": "pricelist 1.webp",
+        "listing": "Isi 3"
+      }
+    },
+    {
+      "menu_id": "MOCHI_MIX_6",
+      "name": "Mochi Mix Varian Isi 6",
+      "aliases": [
+        "mochi mix isi 6",
+        "mochi mix isi enam"
+      ],
+      "category": "Mochi Mix Varian",
+      "price": 40000,
+      "pack_size": 6,
+      "stock": null,
+      "available": null,
+      "description": null,
+      "attributes": [],
+      "note": null,
+      "requires_variant_confirmation": false,
+      "source": {
+        "image": "pricelist 1.webp",
+        "listing": "Isi 6"
+      }
+    },
+    {
+      "menu_id": "MOCHI_BIRTHDAY_REGULER",
+      "name": "Mochi Birthday Reguler",
+      "aliases": [
+        "mochi birthday regular",
+        "mochi ultah reguler"
+      ],
+      "category": "Mochi Birthday",
+      "price": 75000,
+      "pack_size": null,
+      "stock": null,
+      "available": null,
+      "description": null,
+      "attributes": [],
+      "note": "Free request varian; jumlah isi dan daftar varian yang dapat dipilih tidak disebutkan.",
+      "requires_variant_confirmation": false,
+      "source": {
+        "image": "pricelist 1.webp",
+        "listing": "Reguler"
+      }
+    },
+    {
+      "menu_id": "MOCHI_BIRTHDAY_PREMIUM",
+      "name": "Mochi Birthday Premium",
+      "aliases": [
+        "mochi ultah premium"
+      ],
+      "category": "Mochi Birthday",
+      "price": 90000,
+      "pack_size": null,
+      "stock": null,
+      "available": null,
+      "description": null,
+      "attributes": [],
+      "note": "Free request varian; jumlah isi dan daftar varian yang dapat dipilih tidak disebutkan.",
+      "requires_variant_confirmation": false,
+      "source": {
+        "image": "pricelist 1.webp",
+        "listing": "Premium"
+      }
+    },
+    {
+      "menu_id": "TIRAMISU_CLASSIC",
+      "name": "Classic Tiramisu",
+      "aliases": [
+        "tiramisu classic",
+        "tiramisu klasik"
+      ],
+      "category": "Tiramisu",
+      "price": 15000,
+      "pack_size": null,
+      "stock": null,
+      "available": null,
+      "description": null,
+      "attributes": [],
+      "note": null,
+      "requires_variant_confirmation": false,
+      "source": {
+        "image": "pricelist 1.webp",
+        "listing": "Classic Tiramisu"
+      }
+    },
+    {
+      "menu_id": "MOCHI_TIRAMISU",
+      "name": "Mochi Tiramisu",
+      "aliases": [],
+      "category": "Tiramisu",
+      "price": 6000,
+      "pack_size": null,
+      "stock": null,
+      "available": null,
+      "description": null,
+      "attributes": [],
+      "note": null,
+      "requires_variant_confirmation": false,
+      "source": {
+        "image": "pricelist 1.webp",
+        "listing": "Mochi Tiramisu"
+      }
+    },
+    {
+      "menu_id": "MOCHI_NUTELLA",
+      "name": "Mochi Nutella",
+      "aliases": [],
+      "category": "Mochi",
+      "price": 8000,
+      "pack_size": null,
+      "stock": null,
+      "available": null,
+      "description": null,
+      "attributes": [],
+      "note": null,
+      "requires_variant_confirmation": false,
+      "source": {
+        "image": "pricelist 2.webp",
+        "listing": "Nutella"
+      }
+    },
+    {
+      "menu_id": "MOCHI_COKLAT_CRUNCHY",
+      "name": "Mochi Coklat Crunchy",
+      "aliases": [
+        "mochi chocolate crunchy"
+      ],
+      "category": "Mochi",
+      "price": 6000,
+      "pack_size": null,
+      "stock": null,
+      "available": null,
+      "description": null,
+      "attributes": [],
+      "note": null,
+      "requires_variant_confirmation": false,
+      "source": {
+        "image": "pricelist 2.webp",
+        "listing": "Coklat Crunchy"
+      }
+    },
+    {
+      "menu_id": "MOCHI_GREENTEA_CRUNCHY",
+      "name": "Mochi Greentea Crunchy",
+      "aliases": [
+        "mochi green tea crunchy"
+      ],
+      "category": "Mochi",
+      "price": 6000,
+      "pack_size": null,
+      "stock": null,
+      "available": null,
+      "description": null,
+      "attributes": [],
+      "note": null,
+      "requires_variant_confirmation": false,
+      "source": {
+        "image": "pricelist 2.webp",
+        "listing": "Greentea Crunchy"
+      }
+    },
+    {
+      "menu_id": "MOCHI_NUTELLA_CREAM",
+      "name": "Mochi Nutella Cream",
+      "aliases": [],
+      "category": "Mochi",
+      "price": 6000,
+      "pack_size": null,
+      "stock": null,
+      "available": null,
+      "description": null,
+      "attributes": [],
+      "note": null,
+      "requires_variant_confirmation": false,
+      "source": {
+        "image": "pricelist 2.webp",
+        "listing": "Nutella Cream"
+      }
+    },
+    {
+      "menu_id": "MOCHI_OREO_CHEESE",
+      "name": "Mochi Oreo Cheese",
+      "aliases": [],
+      "category": "Mochi",
+      "price": 7000,
+      "pack_size": null,
+      "stock": null,
+      "available": null,
+      "description": null,
+      "attributes": [],
+      "note": "Baris ini mencantumkan dua pilihan dipisahkan garis miring; pemisahan menjadi dua SKU masih perlu dikonfirmasi.",
+      "requires_variant_confirmation": true,
+      "source": {
+        "image": "pricelist 2.webp",
+        "listing": "Oreo Cheese / Cream"
+      }
+    },
+    {
+      "menu_id": "MOCHI_OREO_CREAM",
+      "name": "Mochi Oreo Cream",
+      "aliases": [],
+      "category": "Mochi",
+      "price": 7000,
+      "pack_size": null,
+      "stock": null,
+      "available": null,
+      "description": null,
+      "attributes": [],
+      "note": "Baris ini mencantumkan dua pilihan dipisahkan garis miring; pemisahan menjadi dua SKU masih perlu dikonfirmasi.",
+      "requires_variant_confirmation": true,
+      "source": {
+        "image": "pricelist 2.webp",
+        "listing": "Oreo Cheese / Cream"
+      }
+    },
+    {
+      "menu_id": "DAIFUKU_MOCHI_STRAWBERRY_COKLAT",
+      "name": "Daifuku Mochi Strawberry Coklat",
+      "aliases": [
+        "daifuku strawberry coklat"
+      ],
+      "category": "Daifuku Mochi",
+      "price": 6000,
+      "pack_size": null,
+      "stock": null,
+      "available": null,
+      "description": null,
+      "attributes": [],
+      "note": null,
+      "requires_variant_confirmation": false,
+      "source": {
+        "image": "pricelist 2.webp",
+        "listing": "Strawberry Coklat"
+      }
+    },
+    {
+      "menu_id": "DAIFUKU_MOCHI_STRAWBERRY_NUTELLA",
+      "name": "Daifuku Mochi Strawberry Nutella",
+      "aliases": [
+        "daifuku strawberry nutella"
+      ],
+      "category": "Daifuku Mochi",
+      "price": 10000,
+      "pack_size": null,
+      "stock": null,
+      "available": null,
+      "description": null,
+      "attributes": [],
+      "note": null,
+      "requires_variant_confirmation": false,
+      "source": {
+        "image": "pricelist 2.webp",
+        "listing": "Strawberry Nutella"
+      }
+    },
+    {
+      "menu_id": "DAIFUKU_MOCHI_STRAWBERRY_GREENTEA",
+      "name": "Daifuku Mochi Strawberry Greentea",
+      "aliases": [
+        "daifuku strawberry greentea",
+        "daifuku strawberry green tea"
+      ],
+      "category": "Daifuku Mochi",
+      "price": 6000,
+      "pack_size": null,
+      "stock": null,
+      "available": null,
+      "description": null,
+      "attributes": [],
+      "note": null,
+      "requires_variant_confirmation": false,
+      "source": {
+        "image": "pricelist 2.webp",
+        "listing": "Strawberry Greentea"
+      }
+    },
+    {
+      "menu_id": "DAIFUKU_MOCHI_STRAWBERRY_WHIPCREAM",
+      "name": "Daifuku Mochi Strawberry Whipcream",
+      "aliases": [
+        "daifuku strawberry whipcream"
+      ],
+      "category": "Daifuku Mochi",
+      "price": 6000,
+      "pack_size": null,
+      "stock": null,
+      "available": null,
+      "description": null,
+      "attributes": [],
+      "note": "Baris ini mencantumkan dua pilihan dipisahkan garis miring; pemisahan menjadi dua SKU masih perlu dikonfirmasi.",
+      "requires_variant_confirmation": true,
+      "source": {
+        "image": "pricelist 2.webp",
+        "listing": "StrawberryWhipcream/Chococream"
+      }
+    },
+    {
+      "menu_id": "DAIFUKU_MOCHI_STRAWBERRY_CHOCOCREAM",
+      "name": "Daifuku Mochi Strawberry Chococream",
+      "aliases": [
+        "daifuku strawberry chococream"
+      ],
+      "category": "Daifuku Mochi",
+      "price": 6000,
+      "pack_size": null,
+      "stock": null,
+      "available": null,
+      "description": null,
+      "attributes": [],
+      "note": "Baris ini mencantumkan dua pilihan dipisahkan garis miring; pemisahan menjadi dua SKU masih perlu dikonfirmasi.",
+      "requires_variant_confirmation": true,
+      "source": {
+        "image": "pricelist 2.webp",
+        "listing": "StrawberryWhipcream/Chococream"
+      }
+    },
+    {
+      "menu_id": "DAIFUKU_MOCHI_DURIAN_WHIPCREAM",
+      "name": "Daifuku Mochi Durian Whipcream",
+      "aliases": [
+        "daifuku durian whipcream"
+      ],
+      "category": "Daifuku Mochi",
+      "price": 7000,
+      "pack_size": null,
+      "stock": null,
+      "available": null,
+      "description": null,
+      "attributes": [],
+      "note": null,
+      "requires_variant_confirmation": false,
+      "source": {
+        "image": "pricelist 2.webp",
+        "listing": "Durian Whipcream"
+      }
+    },
+    {
+      "menu_id": "DAIFUKU_MOCHI_MANGGA_WHIPCREAM",
+      "name": "Daifuku Mochi Mangga Whipcream",
+      "aliases": [
+        "daifuku mangga whipcream"
+      ],
+      "category": "Daifuku Mochi",
+      "price": 6000,
+      "pack_size": null,
+      "stock": null,
+      "available": null,
+      "description": null,
+      "attributes": [],
+      "note": null,
+      "requires_variant_confirmation": false,
+      "source": {
+        "image": "pricelist 2.webp",
+        "listing": "Mangga Whipcream"
+      }
+    },
+    {
+      "menu_id": "DAIFUKU_MOCHI_BLUEBERRY_WHIPCREAM",
+      "name": "Daifuku Mochi Blueberry Whipcream",
+      "aliases": [
+        "daifuku blueberry whipcream"
+      ],
+      "category": "Daifuku Mochi",
+      "price": 6000,
+      "pack_size": null,
+      "stock": null,
+      "available": null,
+      "description": null,
+      "attributes": [],
+      "note": null,
+      "requires_variant_confirmation": false,
+      "source": {
+        "image": "pricelist 2.webp",
+        "listing": "Blueberry Whipcream"
+      }
+    },
+    {
+      "menu_id": "SOFT_COOKIES_ORIGINAL",
+      "name": "Soft Cookies Original",
+      "aliases": [
+        "soft cookie original"
+      ],
+      "category": "Soft Cookies",
+      "price": 6000,
+      "pack_size": null,
+      "stock": null,
+      "available": null,
+      "description": null,
+      "attributes": [],
+      "note": null,
+      "requires_variant_confirmation": false,
+      "source": {
+        "image": "pricelist 2.webp",
+        "listing": "Original"
+      }
+    },
+    {
+      "menu_id": "SOFT_COOKIES_COKLAT",
+      "name": "Soft Cookies Coklat",
+      "aliases": [
+        "soft cookie coklat"
+      ],
+      "category": "Soft Cookies",
+      "price": 7000,
+      "pack_size": null,
+      "stock": null,
+      "available": null,
+      "description": null,
+      "attributes": [],
+      "note": null,
+      "requires_variant_confirmation": false,
+      "source": {
+        "image": "pricelist 2.webp",
+        "listing": "Coklat"
+      }
+    },
+    {
+      "menu_id": "SOFT_COOKIES_MATCHA",
+      "name": "Soft Cookies Matcha",
+      "aliases": [
+        "soft cookie matcha"
+      ],
+      "category": "Soft Cookies",
+      "price": 7000,
+      "pack_size": null,
+      "stock": null,
+      "available": null,
+      "description": null,
+      "attributes": [],
+      "note": null,
+      "requires_variant_confirmation": false,
+      "source": {
+        "image": "pricelist 2.webp",
+        "listing": "Matcha"
+      }
+    },
+    {
+      "menu_id": "SOFT_COOKIES_NUTELLA",
+      "name": "Soft Cookies Nutella",
+      "aliases": [
+        "soft cookie nutella"
+      ],
+      "category": "Soft Cookies",
+      "price": 10000,
+      "pack_size": null,
+      "stock": null,
+      "available": null,
+      "description": null,
+      "attributes": [],
+      "note": null,
+      "requires_variant_confirmation": false,
+      "source": {
+        "image": "pricelist 2.webp",
+        "listing": "Nutella"
+      }
+    },
+    {
+      "menu_id": "SOFT_COOKIES_COKLAT_CHEESE",
+      "name": "Soft Cookies Coklat Cheese",
+      "aliases": [
+        "soft cookie coklat cheese"
+      ],
+      "category": "Soft Cookies",
+      "price": 10000,
+      "pack_size": null,
+      "stock": null,
+      "available": null,
+      "description": null,
+      "attributes": [],
+      "note": "Baris ini mencantumkan dua pilihan dipisahkan garis miring; pemisahan menjadi dua SKU masih perlu dikonfirmasi.",
+      "requires_variant_confirmation": true,
+      "source": {
+        "image": "pricelist 2.webp",
+        "listing": "Coklat Cheese / Matcha Cheese"
+      }
+    },
+    {
+      "menu_id": "SOFT_COOKIES_MATCHA_CHEESE",
+      "name": "Soft Cookies Matcha Cheese",
+      "aliases": [
+        "soft cookie matcha cheese"
+      ],
+      "category": "Soft Cookies",
+      "price": 10000,
+      "pack_size": null,
+      "stock": null,
+      "available": null,
+      "description": null,
+      "attributes": [],
+      "note": "Baris ini mencantumkan dua pilihan dipisahkan garis miring; pemisahan menjadi dua SKU masih perlu dikonfirmasi.",
+      "requires_variant_confirmation": true,
+      "source": {
+        "image": "pricelist 2.webp",
+        "listing": "Coklat Cheese / Matcha Cheese"
+      }
+    },
+    {
+      "menu_id": "DUBAI_CHEWY_MOCHI_ORIGINAL",
+      "name": "Dubai Chewy Mochi Original",
+      "aliases": [
+        "dubai mochi original"
+      ],
+      "category": "Dubai Chewy Mochi",
+      "price": 15000,
+      "pack_size": null,
+      "stock": null,
+      "available": null,
+      "description": null,
+      "attributes": [],
+      "note": null,
+      "requires_variant_confirmation": false,
+      "source": {
+        "image": "pricelist 2.webp",
+        "listing": "Original"
+      }
+    },
+    {
+      "menu_id": "DUBAI_CHEWY_MOCHI_STRAWBERRY",
+      "name": "Dubai Chewy Mochi Strawberry",
+      "aliases": [
+        "dubai mochi strawberry"
+      ],
+      "category": "Dubai Chewy Mochi",
+      "price": 18000,
+      "pack_size": null,
+      "stock": null,
+      "available": null,
+      "description": null,
+      "attributes": [],
+      "note": null,
+      "requires_variant_confirmation": false,
+      "source": {
+        "image": "pricelist 2.webp",
+        "listing": "Strawberry"
+      }
+    },
+    {
+      "menu_id": "DUBAI_CHEWY_MOCHI_STRAWBERRY_NUTELLA",
+      "name": "Dubai Chewy Mochi Strawberry Nutella",
+      "aliases": [
+        "dubai mochi strawberry nutella"
+      ],
+      "category": "Dubai Chewy Mochi",
+      "price": 25000,
+      "pack_size": null,
+      "stock": null,
+      "available": null,
+      "description": null,
+      "attributes": [],
+      "note": null,
+      "requires_variant_confirmation": false,
+      "source": {
+        "image": "pricelist 2.webp",
+        "listing": "Strawberry Nutella"
+      }
+    }
+  ]
+}

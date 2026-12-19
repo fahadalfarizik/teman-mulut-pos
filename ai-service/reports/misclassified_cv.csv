@@ -1,0 +1,38 @@
+text,intent,source,pred,confidence
+"Selamat siang, apakah Anda mengetahui berita terbaru mengenai harga BBM hari ini?",lainnya,sintetis_llm,tanya_produk,0.782
+"aku mah gak kuat pedes teh, dimsum yg mana yg aman atuh",rekomendasi_paket,sintetis_llm,tanya_produk,0.714
+dimsm ori 1 porsi isi brp,tanya_produk,sintetis_llm,pemesanan,0.709
+Kak rekomendasi lagu galau yg lagi hits apa yaa 🎧,lainnya,sintetis_llm,rekomendasi_paket,0.705
+"Nanti saya kabari lagi kalau urusannya sudah selesai. Terima kasih ya, sampai jumpa.",lainnya,sintetis_llm,keluhan,0.665
+"Maaf ganggu malam-malam. Tadi saya salah kirim chat, ternyata bukan ke sini. Mohon dimaklumi ya.",lainnya,sintetis_llm,keluhan,0.607
+"pesenan kemarin lagi atuh teh, hatur nuhun",pemesanan,sintetis_llm,lainnya,0.593
+dimsum mentai asm,keluhan,sintetis_llm,tanya_produk,0.584
+Terima kasih banyak ya atas obrolannya tadi. Semoga usahanya makin lancar dan sukses terus.,lainnya,sintetis_llm,keluhan,0.581
+ibukota australia itu sydney bukan sih,lainnya,sintetis_llm,tanya_produk,0.56
+Hari Minggu buka gak sihh kak?,tanya_produk,sintetis_llm,lainnya,0.552
+cr pesennya gmn,tanya_produk,sintetis_llm,lainnya,0.529
+orderan telat brp lama lg,keluhan,sintetis_llm,tanya_produk,0.5
+"aku gak suka pedes, enaknya dimsum rasa apa sm mochi ya",rekomendasi_paket,sintetis_llm,tanya_produk,0.484
+Saya ingin bertanya mengenai cara melakukan pemesanan produk Anda.,tanya_produk,sintetis_llm,lainnya,0.482
+"Share lokasi toko dong kaak, biar gampang nyarinya 📍",tanya_produk,sintetis_llm,lainnya,0.48
+"teh, naon beritana bensin naek teu?",lainnya,sintetis_llm,tanya_produk,0.469
+mochi mix nya salah bukan birthday,keluhan,sintetis_llm,tanya_produk,0.46
+gaji krywn brp,lainnya,sintetis_llm,tanya_produk,0.458
+"mau pesen dong kak, blm tau mau apa tp pokoknya mau beli",pemesanan,sintetis_llm,rekomendasi_paket,0.451
+Kulkas di rumah lagi penuh banget nih. Dimsum yang udah matang bisa tahan berapa jam di suhu ruangan ya?,tanya_produk,sintetis_llm,keluhan,0.444
+Boleh tahu film apa yang sedang ramai ditonton minggu ini?,lainnya,sintetis_llm,tanya_produk,0.439
+hatur nuhun nya teh,lainnya,sintetis_llm,tanya_produk,0.43
+"abdi hoyong mesen dimsum keju 3 nya, punten teh",pemesanan,sintetis_llm,keluhan,0.429
+"kaak pesen yang kemarin lagi yaa, bgtt enaknya 🤤",pemesanan,sintetis_llm,rekomendasi_paket,0.422
+"punten teh, mau kasih kado ultah buat ibu, enaknya mochi birthday sama apa",rekomendasi_paket,sintetis_llm,tanya_produk,0.413
+dimsm ori 5,pemesanan,sintetis_llm,tanya_produk,0.412
+MAKASIHH YAA KAK 🙏,lainnya,sintetis_llm,tanya_produk,0.411
+Kak chatku kok di-read doang yaa,keluhan,sintetis_llm,lainnya,0.409
+"Selamat pagi, boleh saya tahu jam operasional Teman Mulut?",tanya_produk,sintetis_llm,lainnya,0.398
+ada loker gk,lainnya,sintetis_llm,tanya_produk,0.377
+mochi sama tiramisu mah cocok teu dipaketin teh?,rekomendasi_paket,sintetis_llm,tanya_produk,0.37
+pangsit ayam tiga,pemesanan,sintetis_llm,tanya_produk,0.352
+Cara order nya lewat WA doang kah kaak,tanya_produk,sintetis_llm,lainnya,0.34
+Kok total bayarnya beda sama yg kakak bilang yaa,keluhan,sintetis_llm,tanya_produk,0.336
+Teman saya mau wisuda besok dan saya bingung nulis ucapan. Bisa bantu buatin kata-kata yang lucu?,lainnya,sintetis_llm,rekomendasi_paket,0.329
+hatur nuhun pisan atuh,lainnya,sintetis_llm,keluhan,0.241
