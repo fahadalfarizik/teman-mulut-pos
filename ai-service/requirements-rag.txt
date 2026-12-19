@@ -1,0 +1,4 @@
+# Tambahkan ke environment ai-service; cek konflik dengan requirements utamanya.
+chromadb>=1.0,<2
+sentence-transformers>=3,<7
+pydantic>=2,<3

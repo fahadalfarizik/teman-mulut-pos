@@ -1,0 +1,440 @@
+text,intent,source
+"dimsum mentai 2 sama tiramisu 2 teh, buat acara besok mah",pemesanan,sintetis_llm
+PAKET KANTOR 15 ORANG BUDGET 300.000 APA AJA YA,rekomendasi_paket,sintetis_llm
+"duit cuma 30 ribu, bisa dpt apa aja",rekomendasi_paket,sintetis_llm
+pangsit ayam pedes gk,tanya_produk,sintetis_llm
+Boleh tahu film apa yang sedang ramai ditonton minggu ini?,lainnya,sintetis_llm
+"hatur nuhun sateh, pangsit ayam bisa disimpen di freezer teu?",tanya_produk,sintetis_llm
+mochi mix 1 pcs,pemesanan,sintetis_llm
+tiramsu classic ditemenin apa yaa 55k,rekomendasi_paket,sintetis_llm
+"Selamat sore, apakah tersedia pembayaran melalui QRIS atau transfer bank?",tanya_produk,sintetis_llm
+"jual followers ig murah kak, cek bio kami ya",lainnya,sintetis_llm
+"punten teh, bisa isi pulsa teu mah",lainnya,sintetis_llm
+"Gaji belum turun jadi dompet lagi tipis. Bujet cuma 30k tapi pengen jajan enak, kak ada rekomendasi?",rekomendasi_paket,sintetis_llm
+"Nunggu di gerai lama banget yaa, kok blm dipanggil2",keluhan,sintetis_llm
+dimsum ori 1 porsi,pemesanan,sintetis_llm
+"kak orderan gw kapan dtg? kok lama bgt, udh lewat jam yg dijanjikan",keluhan,sintetis_llm
+dimsum mentai mah isina daging naon teh?,tanya_produk,sintetis_llm
+halo kak,lainnya,sintetis_llm
+udh tf blm diproses,keluhan,sintetis_llm
+buka jam brp hr ini,tanya_produk,sintetis_llm
+"atuh teh bingung mau pesen apa, kasih saran paket 60rb dong",rekomendasi_paket,sintetis_llm
+Kulkas di rumah lagi penuh banget nih. Dimsum yang udah matang bisa tahan berapa jam di suhu ruangan ya?,tanya_produk,sintetis_llm
+"pesen pangsit ayam 2 teh, sausnya mah dipisah wae",pemesanan,sintetis_llm
+chat gk dibales2,keluhan,sintetis_llm
+"hatur nuhun teh, tolong saranin kombinasi favorit pelanggan mah apa",rekomendasi_paket,sintetis_llm
+"hatur nuhun, abdi pesen tiramisu 1 sama pangsit ayam 2 nya",pemesanan,sintetis_llm
+"Tetangga mau ngumpul bikin pengajian ibu-ibu kecil. Sekitar 25 orang, bujet 500rb, mohon rekomendasi menu yang cocok ya kak.",rekomendasi_paket,sintetis_llm
+bayarna teh leuwih ti saharusna kayaknya mah,keluhan,sintetis_llm
+ordr pangsit ayam 5,pemesanan,sintetis_llm
+rekomen dong,rekomendasi_paket,sintetis_llm
+"hatur nuhun, saya mau pesen buat rapat kantor 20 orang, saranin atuh paket 350.000",rekomendasi_paket,sintetis_llm
+"mau pesen dong kak, blm tau mau apa tp pokoknya mau beli",pemesanan,sintetis_llm
+60.000 dpt kombinasi apa aja nih?,rekomendasi_paket,sintetis_llm
+"Mochinya keras yaa, kecewa nih 😞",keluhan,sintetis_llm
+"Baik, terima kasih atas bantuannya.",lainnya,sintetis_llm
+"min pesen dimsum ori 2, dimsum keju 2, pangsit ayam 1, tiramis 1 ya blm ambil dulu jam 5 baru ke sana",pemesanan,sintetis_llm
+"Minggu depan ada arisan di rumah, tamunya sekitar 20 orang. Mohon saranin paket menu yang cocok dengan dana 450.000.",rekomendasi_paket,sintetis_llm
+"cara nyieun mochi teh kumaha atuh, hayang nyobaan di imah",lainnya,sintetis_llm
+"atuh teh kaya biasa wae, 2 porsi nya",pemesanan,sintetis_llm
+"hatur nuhun tapi punten, pesen mochi birthday kok nu datang mochi mix mah",keluhan,sintetis_llm
+kaak pangsit ayam sm dimsum ori digabung gpp gak? bujet 65k,rekomendasi_paket,sintetis_llm
+bsk aku ambil mochi mix 3 box buat acara kantor ya kak,pemesanan,sintetis_llm
+"punten teh, budget 50rb enaknya pesen apa atuh",rekomendasi_paket,sintetis_llm
+Cara bikin saus mentai gimana yaa kaak,lainnya,sintetis_llm
+"Anakku umur 3 tahun suka banget dimsum. Dimsum keju ini aman gak ya buat dia, atau ada bumbu yang pedas?",tanya_produk,sintetis_llm
+"abdi hoyong ngemil bareng babaturan, 5 orang, 90rb, aya saran teh?",rekomendasi_paket,sintetis_llm
+"Dimsum mentainya asem deh kaak, kayaknya udah gak fresh 😕",keluhan,sintetis_llm
+"Kemarin saya pesan mochi mix dan dimsum keju. Yang datang cuma mochinya, dimsumnya tidak ada. Mohon kejelasannya.",keluhan,sintetis_llm
+"Selamat sore, mohon rekomendasi paket untuk arisan keluarga sekitar 15 orang dengan dana 300 ribu. Terima kasih.",rekomendasi_paket,sintetis_llm
+"aku mah gak kuat pedes teh, dimsum yg mana yg aman atuh",rekomendasi_paket,sintetis_llm
+"untuk ulang tahun anak saya, bisa disarankan menu yang cocok dengan budget 150.000?",rekomendasi_paket,sintetis_llm
+kak bisa bantuin coding python buat kalkulator sederhana gak,lainnya,sintetis_llm
+80rb buat 3 org kira2 apa,rekomendasi_paket,sintetis_llm
+abdi geus transfer ti isuk tapi can diproses atuh teh,keluhan,sintetis_llm
+"kang, pangsit ayamna kurang hiji mah, padahal tos diitung",keluhan,sintetis_llm
+Siaapp kaak,lainnya,sintetis_llm
+"Tiramisunya enak bgtt kak, tahan berapa hari yaa di kulkas?",tanya_produk,sintetis_llm
+"Pas nyampe rumah dan dimakan, dimsum mentainya ternyata asam banget. Satu keluarga jadi gak jadi makan, sayang banget.",keluhan,sintetis_llm
+mochi kras bgt,keluhan,sintetis_llm
+rekomen dong blm tau pesen apa,rekomendasi_paket,sintetis_llm
+tiramis tahan brp hari kalo ditaro di kulkas?,tanya_produk,sintetis_llm
+"antri di gerai lila pisan atuh, geus sajam can dilayanan",keluhan,sintetis_llm
+Kak mau mochi birthday 1 yaa buat besok enak bgtt pasti 🎂,pemesanan,sintetis_llm
+Anak saya ulang tahun lusa dan teman-temannya bakal datang sekitar 10 anak. Kira-kira paket apa yang cocok dan tidak pedas?,rekomendasi_paket,sintetis_llm
+pesenan blm dtg2,keluhan,sintetis_llm
+transfer bank na ka bank naon wae teh?,tanya_produk,sintetis_llm
+ibukota australia itu sydney bukan sih,lainnya,sintetis_llm
+ULTAH KANTOR BESOK BUDGET 250K PAKET APA KAK,rekomendasi_paket,sintetis_llm
+30 ribu dpt apa aja,rekomendasi_paket,sintetis_llm
+mau pesan dong,pemesanan,sintetis_llm
+mochi birthday sama apa ya buat ultah 10 org,rekomendasi_paket,sintetis_llm
+jmlh provinsi indonesia brp,lainnya,sintetis_llm
+beli dimsum ori 10 pcs bwt hajatan lusa bisa gak kak,pemesanan,sintetis_llm
+"Selamat sore, saya ingin memesan Dimsum Mentai 2 porsi dan Mochi Mix 1 box untuk diambil pukul empat sore.",pemesanan,sintetis_llm
+brita trending hri ini apa,lainnya,sintetis_llm
+teh rekomendasi atuh paket buat arisan 12 orang,rekomendasi_paket,sintetis_llm
+Kaak dimsum keju kejunya beneran keju bukan yaa 🧀,tanya_produk,sintetis_llm
+"Kemarin lihat di story, kayaknya ada mochi baru. Itu Mochi Mix atau Birthday ya, bedanya apa?",tanya_produk,sintetis_llm
+"Tadi pagi saya pesan dimsum untuk arisan. Sampai sekarang belum datang, padahal acaranya sudah mulai. Tolong dicek ya.",keluhan,sintetis_llm
+"punten teh, mau kasih kado ultah buat ibu, enaknya mochi birthday sama apa",rekomendasi_paket,sintetis_llm
+Saya pengen belajar bikin mochi sendiri di rumah buat anak. Bahan dan alat apa aja yang perlu disiapkan?,lainnya,sintetis_llm
+Kaak bantuin bikin puisi buat pacar dongg 😭,lainnya,sintetis_llm
+Pangsit ayamnya bisa dibekuin gak yaa kak,tanya_produk,sintetis_llm
+"udh tf dr tadi pagi tp blm ada kabar diproses, gmn nih",keluhan,sintetis_llm
+"Yang datang dimsum keju, padahal saya pesan tiramisu classic. Sudah saya foto, mohon pesanan diganti sesuai yang saya minta.",keluhan,sintetis_llm
+tiramsu 3 box,pemesanan,sintetis_llm
+Saya baru pertama kali pesan di sini dan belum tahu menu mana yang enak. Boleh dikasih saran paket favorit?,rekomendasi_paket,sintetis_llm
+dimsm mentai 1 sm tiramsu 1,pemesanan,sintetis_llm
+bedana dimsum original jeung keju teh naon ya punten,tanya_produk,sintetis_llm
+"Hari ini saya pulang telat jadi gak sempat masak. Mau pesan dimsum mentai 3 porsi, ambil jam delapan malam ya.",pemesanan,sintetis_llm
+Cara order nya lewat WA doang kah kaak,tanya_produk,sintetis_llm
+"pengen nu amis teh, bujet 45.000 enaknya apa",rekomendasi_paket,sintetis_llm
+"Anak saya lagi ada tugas sekolah tentang daur air. Bisa tolong jelasin singkat proses terjadinya hujan, soalnya saya lupa pelajarannya.",lainnya,sintetis_llm
+Apakah toko masih buka sampai malam ini?,tanya_produk,sintetis_llm
+"ultah ortu minggu depan, 12 org, budget 350rb, menu apa yg cocok",rekomendasi_paket,sintetis_llm
+cara bikin web html gmn,lainnya,sintetis_llm
+bisa bayar pake qris gak kak?,tanya_produk,sintetis_llm
+"pangsit ayamnya asem, kyknya basi deh",keluhan,sintetis_llm
+"ulangtahun adekku besok kaak, bujet 120rb enaknya apa yaa 🎂",rekomendasi_paket,sintetis_llm
+kalo bikin saus mentai sendiri di rumah gimana caranya,lainnya,sintetis_llm
+mochi sama tiramisu mah cocok teu dipaketin teh?,rekomendasi_paket,sintetis_llm
+"Maaf mengganggu, bisakah dijelaskan apa penyebab terjadinya gerhana bulan?",lainnya,sintetis_llm
+kakk paket hemat ada gak? bujet cuma 25k nih 😭,rekomendasi_paket,sintetis_llm
+pangsit ayam tiga,pemesanan,sintetis_llm
+Mochi yang saya terima terasa keras dan tidak segar. Terima kasih atas perhatiannya.,keluhan,sintetis_llm
+"Halo, saya mau pesan seperti pesanan saya yang terakhir ya. Terima kasih.",pemesanan,sintetis_llm
+"aku gak suka pedes, enaknya dimsum rasa apa sm mochi ya",rekomendasi_paket,sintetis_llm
+ongkir ke luar sumedang brp ya,tanya_produk,sintetis_llm
+"Saya belum pernah coba tapi katanya enak. Mau pesan dimsum keju 1 porsi dulu, sausnya dipisah ya.",pemesanan,sintetis_llm
+"dimsum ori nya keras bgt, kyk udah kemaren",keluhan,sintetis_llm
+hatur nuhun pisan atuh,lainnya,sintetis_llm
+"Pesan saya sejak kemarin belum ada balasan, mohon segera ditanggapi. Terima kasih.",keluhan,sintetis_llm
+"teh tiramisu mah tahan sabaraha poe di kulkas, hatur nuhun",tanya_produk,sintetis_llm
+mau beli mochi birthdy 2 buat acra,pemesanan,sintetis_llm
+oke siap kak,lainnya,sintetis_llm
+mau yg gak pedes sih apa,rekomendasi_paket,sintetis_llm
+pesen mochi mix 2 dong,pemesanan,sintetis_llm
+hlo kak,lainnya,sintetis_llm
+mochi mix 2 pesenan,pemesanan,sintetis_llm
+"Anak saya gak suka pedas. Jadi tolong pangsit ayam 2 porsi dibuat tidak pedas, sama mochi mix 1 box ya.",pemesanan,sintetis_llm
+atuh bantuin coding php ieu error mulu teh,lainnya,sintetis_llm
+"pangsit ayamna ambeuna teu enak atuh, kayaknya geus lami",keluhan,sintetis_llm
+box nya penyok isinya ancur,keluhan,sintetis_llm
+teh paket arisan RT 30 orang budget 500rb enaknya naon wae,rekomendasi_paket,sintetis_llm
+"ada saran paket gurih2 gitu gak, bujet 45.000",rekomendasi_paket,sintetis_llm
+mochi birthdy 1 bsk,pemesanan,sintetis_llm
+dimsm ori 5,pemesanan,sintetis_llm
+Saya lagi bikin skripsi tentang UMKM dan butuh referensi jurnal. Bisa tolong carikan judul yang relevan?,lainnya,sintetis_llm
+"Prakiraan cuaca besok untuk wilayah Jawa Barat bagaimana, ya?",lainnya,sintetis_llm
+"untuk hadiah ulang tahun teman kantor, menu apa yang bagus ya? Dana sekitar 120 ribu.",rekomendasi_paket,sintetis_llm
+presiden amrik skrg sp,lainnya,sintetis_llm
+"lg pengen yg creamy sm manis, bingung milih, saranin dong",rekomendasi_paket,sintetis_llm
+"selamat siang, saya ingin membeli menu dengan anggaran 100.000, kira-kira apa yang cocok?",rekomendasi_paket,sintetis_llm
+Pacar saya ulang tahun besok dan dia suka tiramisu. Bisa kasih saran paket yang cocok dengan anggaran 90.000?,rekomendasi_paket,sintetis_llm
+"Biasanya saya beli pangsit ayam saja. Kali ini ingin paket lengkap buat 3 orang, bujet 85 ribu, ada saran?",rekomendasi_paket,sintetis_llm
+"Mohon maaf, apakah Dimsum Keju sedang kosong hari ini?",tanya_produk,sintetis_llm
+Hari Minggu buka gak sihh kak?,tanya_produk,sintetis_llm
+Saya ingin menyampaikan bahwa pangsit ayam yang saya terima jumlahnya kurang dari pesanan.,keluhan,sintetis_llm
+"mohon bantuannya, saya mencari paket untuk acara arisan RT dengan anggaran 500.000",rekomendasi_paket,sintetis_llm
+"Mohon penjelasan, jumlah mochi mix yang saya terima tidak sesuai dengan nota pesanan.",keluhan,sintetis_llm
+bisa tf bank gk,tanya_produk,sintetis_llm
+yah mochinya penyok semua pas dibuka,keluhan,sintetis_llm
+isina mochi birthday teh aya sabaraha biji?,tanya_produk,sintetis_llm
+"yg paling worth it buat sharing 5 orang apa kak, maksimal 100rb",rekomendasi_paket,sintetis_llm
+"nobar nanti malem, pesen dimsum mentai 5 yaa kakk 🔥",pemesanan,sintetis_llm
+"menurut kakak, paket apa yang paling cocok untuk acara arisan ibu-ibu dengan bujet 400 ribu?",rekomendasi_paket,sintetis_llm
+"yg kemarin lagi dong kak, 3 box ya",pemesanan,sintetis_llm
+"mochi mix 3 box atuh kang, ambil sore nya",pemesanan,sintetis_llm
+Kami menawarkan jasa pembuatan website toko online dengan harga terjangkau.,lainnya,sintetis_llm
+"mochina remuk kabeh dina dus, punten kang kecewa",keluhan,sintetis_llm
+ongkir ka luar Sumedang mah sabaraha ya teh,tanya_produk,sintetis_llm
+"Aku mau bikin kejutan buat ulang tahun anak minggu depan. Mochi Birthday itu isinya apa aja ya, dan tahan berapa lama?",tanya_produk,sintetis_llm
+MAU BELI MOCHI 4 PCS,pemesanan,sintetis_llm
+"teh paket buat 3 orang mah yg kenyang apa ya, bujet 85k",rekomendasi_paket,sintetis_llm
+Saya butuh bantuan mengerjakan soal matematika kelas sembilan tentang persamaan linear.,lainnya,sintetis_llm
+hatur nuhun nya teh,lainnya,sintetis_llm
+ari poe minggu mah buka teu teh? sabaraha jam?,tanya_produk,sintetis_llm
+"Selamat pagi, boleh saya tahu jam operasional Teman Mulut?",tanya_produk,sintetis_llm
+"antre di gerai lama bgt, udh 40 menit blm dilayanin",keluhan,sintetis_llm
+tirmisu clasic 1 box bsk siang,pemesanan,sintetis_llm
+TIRAMISU 3 BOX AMBIL JAM 5 YA,pemesanan,sintetis_llm
+jual followers murah cek bio,lainnya,sintetis_llm
+atuh teh mochi mix 2 box we ya,pemesanan,sintetis_llm
+chat abdi teh teu dibales-bales nepi ayeuna,keluhan,sintetis_llm
+"kok dpt mochi birthday, padahal gw pesen mochi mix",keluhan,sintetis_llm
+kaak pesen tiramisu classic 2 box yaa 😍,pemesanan,sintetis_llm
+Saya ingin tahu resep tiramisu yang mudah dibuat sendiri di rumah.,lainnya,sintetis_llm
+"saya ingin memesan untuk rapat kantor, mohon rekomendasi kombinasi menu yang tidak pedas",rekomendasi_paket,sintetis_llm
+Dusnya penyok dan bocor pas diterima. Mochi birthday yang saya pesan untuk acara jadi lengket dan tidak layak disajikan.,keluhan,sintetis_llm
+kok dimsum ori nya cuma sedikit,keluhan,sintetis_llm
+atuh teh dimsum ori ready teu poe ieu?,tanya_produk,sintetis_llm
+mau yg mentai2 gitu tapi bingung digabung apa buat 2 org,rekomendasi_paket,sintetis_llm
+"Udah transfer dari tadi lohh, kapan diproses kaak?",keluhan,sintetis_llm
+beli mochi 1 pcs aja kak,pemesanan,sintetis_llm
+"kaya kemarin ya, 2 porsi sm yg kemarin",pemesanan,sintetis_llm
+"Perjalanan ke luar kota sekitar enam jam. Dimsum original kuat gak ya tanpa kulkas, atau harus dingin terus?",tanya_produk,sintetis_llm
+tgihannya lbih drpd harusny,keluhan,sintetis_llm
+"laper bgtt, mau tiramis 1 sama dimsum keju 1 yaa kak 😭",pemesanan,sintetis_llm
+"Barusan saya cek ternyata stok camilan di rumah habis. Pesan pangsit ayam 2 porsi dong, sausnya dipisah ya.",pemesanan,sintetis_llm
+"Pagi-pagi saya harus berangkat kerja jam tujuh. Mau pesan mochi mix 2 box, ambil malam ini ya.",pemesanan,sintetis_llm
+isi 1 box dimsum mentai ada brp pcs sih,tanya_produk,sintetis_llm
+"lokasinya dmn ya, bisa ambil langsung gak",tanya_produk,sintetis_llm
+"atuh teh, juara liga inggris tahun kamari saha?",lainnya,sintetis_llm
+"Saya baru belajar bikin aplikasi sederhana, tapi kodenya error terus. Bisa bantu cek kode javascript saya?",lainnya,sintetis_llm
+"teh, filem naon nu keur rame di bioskop ayeuna?",lainnya,sintetis_llm
+"Tadi aku antre di gerai hampir satu jam. Orang yang datang belakangan malah dilayani duluan, jadi kesel.",keluhan,sintetis_llm
+bikinin puisi ttg ibu,lainnya,sintetis_llm
+ongkir sumedang kota brp,tanya_produk,sintetis_llm
+"Share lokasi toko dong kaak, biar gampang nyarinya 📍",tanya_produk,sintetis_llm
+Kak bisa benerin error javascript gak?? ribet bgtt 😩,lainnya,sintetis_llm
+"MOCHI MIX 1 BOX AJA YAA KAAK, AMBIL NANTI MALEM",pemesanan,sintetis_llm
+rasa yg ada di mochi bday apa aja,tanya_produk,sintetis_llm
+Saya ingin bertanya mengenai cara melakukan pemesanan produk Anda.,tanya_produk,sintetis_llm
+Apakah ada lowongan pekerjaan untuk bagian produksi dimsum?,lainnya,sintetis_llm
+kalo dimsum udah dibeli bisa disimpen di freezer gak?,tanya_produk,sintetis_llm
+gaji karyawan di sini brp ya kak,lainnya,sintetis_llm
+buat arisan 20 orng pesenan apa yg pas,rekomendasi_paket,sintetis_llm
+Yaa ampun skor timnas semalem bikin deg-degan bgtt 😂,lainnya,sintetis_llm
+"Besok ada syukuran kecil-kecilan di kantor. Belum tau mau pesen apa, ada paket favorit yang sering dipesan gak?",rekomendasi_paket,sintetis_llm
+Kak bisa top up diamond game gak yaa??,lainnya,sintetis_llm
+"teh, dimsumna tiis pisan atuh pas nyampe",keluhan,sintetis_llm
+"Selamat pagi, saya ingin memesan Mochi Birthday satu box untuk acara ulang tahun anak saya besok siang.",pemesanan,sintetis_llm
+TIRAMISUNYA TUMPAH SEMUA 😡,keluhan,sintetis_llm
+"punten teh, dimsum mentai teh pedes teu?",tanya_produk,sintetis_llm
+DIMSUM ORI AMAN GAK BUAT BAYI 1 TAHUN,tanya_produk,sintetis_llm
+"pesenan telat pisan atuh, acara abdi geus rek mimiti",keluhan,sintetis_llm
+"Kaak, tagihanku kok jadi lebih banyak yaa",keluhan,sintetis_llm
+"Bantuin tugas bahasa inggris dong yaa, cuma 5 soal kok",lainnya,sintetis_llm
+p kak,lainnya,sintetis_llm
+isi pulsa 20rb bisa gk,lainnya,sintetis_llm
+mochi mix tahan brp hari,tanya_produk,sintetis_llm
+"Halo kak, saya ingin memesan dimsum mentai tiga porsi untuk dikirim besok pagi sebelum jam sepuluh.",pemesanan,sintetis_llm
+"Permisi, berapa harga satu porsi Dimsum Original?",tanya_produk,sintetis_llm
+"Baru nemu akun kalian dari rekomendasi temen. Cara pesannya gimana ya, lewat chat ini aja atau ada form?",tanya_produk,sintetis_llm
+Saya ingin menanyakan mengapa total tagihan saya berbeda dari yang disampaikan sebelumnya.,keluhan,sintetis_llm
+Dari kemarin si kecil minta mochi terus. Jadi saya mau pesan mochi mix 1 box buat hari ini ya.,pemesanan,sintetis_llm
+"Selamat siang, saya ingin bertanya tentang Mochi Mix. Isi satu kotaknya berapa buah, dan apakah tahan beberapa hari di suhu ruang?",tanya_produk,sintetis_llm
+cr pesennya gmn,tanya_produk,sintetis_llm
+dmsum keju 4 porsi ga pedes,pemesanan,sintetis_llm
+"Aku mau kasih kejutan buat sahabat yang ulang tahun. Pengennya mochi birthday plus sesuatu, bujet 75k, enaknya apa lagi?",rekomendasi_paket,sintetis_llm
+MOCHI BIRTHDAY BEDANYA SAMA MOCHI MIX APA SIH,tanya_produk,sintetis_llm
+"Kak!! Mau ngemil bareng 4 temen, saranin paket yg hemat dong 🙏",rekomendasi_paket,sintetis_llm
+mochi mix 2 tiramsu 1 dimsm keju 1 pangsit ayam 1,pemesanan,sintetis_llm
+Saya mau top up saldo dompet digital tapi aplikasinya lagi error. Bisa dibantu lewat sini gak?,lainnya,sintetis_llm
+Kantor lagi ada rapat sampai sore jadi saya baru bisa ambil jam enam. Tolong siapkan pangsit ayam 3 porsi ya.,pemesanan,sintetis_llm
+kak aku mau pesen pangsit ayam 2 sm dimsum keju 1 ya,pemesanan,sintetis_llm
+"Terima kasih sebelumnya, namun pelayanan di gerai tadi menurut saya sangat lambat.",keluhan,sintetis_llm
+Di mana lokasi toko Anda berada? Terima kasih.,tanya_produk,sintetis_llm
+Saya lagi cari kerja sambilan setelah lulus sekolah. Ada lowongan buat bagian dapur atau kasir di sini gak?,lainnya,sintetis_llm
+"tiramisunya tumpah kemana2, box nya basah semua",keluhan,sintetis_llm
+harga dimsm mentai brp,tanya_produk,sintetis_llm
+"Dimsum orinya keras banget, ga enak sama sekali 😞",keluhan,sintetis_llm
+"halo teh, punten ganggu",lainnya,sintetis_llm
+mochi birthday brp ya kak?,tanya_produk,sintetis_llm
+bujet 50rb enaknya beli apa ya,rekomendasi_paket,sintetis_llm
+Pangsit ayamnya kurang satu bgtt padahal udah dihitung 🙄,keluhan,sintetis_llm
+kmrn pesen apa lg ya samain aja,pemesanan,sintetis_llm
+OKE SIAP KAAK 👍,lainnya,sintetis_llm
+"Dimsum mentai yang saya terima berbau asam, saya khawatir sudah tidak layak dimakan.",keluhan,sintetis_llm
+"Suami saya request dimsum ori lagi. Tolong siapkan 5 porsi ya, ambil jam empat sore besok.",pemesanan,sintetis_llm
+"teh, kantor mah ada acara besok 10 orang, paket apa nu pas?",rekomendasi_paket,sintetis_llm
+Berapa lama Tiramisu Classic dapat bertahan jika disimpan di lemari es?,tanya_produk,sintetis_llm
+Kemarin saya beli dimsum mentai buat keluarga dan semuanya suka. Hari ini mau pesan lagi 4 porsi ya.,pemesanan,sintetis_llm
+tiramsu clasic isinya apa aja,tanya_produk,sintetis_llm
+"Untuk Pangsit Ayam yang sudah dibeli, bagaimana cara penyimpanan yang tepat agar tetap awet?",tanya_produk,sintetis_llm
+totalnya kok beda sih,keluhan,sintetis_llm
+"atuh mochi mix mah ready teu teh, sok sering habis soalna",tanya_produk,sintetis_llm
+Mohon informasi mengenai ongkos kirim untuk pengiriman dalam wilayah Sumedang.,tanya_produk,sintetis_llm
+"kantor mau ada rapat besok, 10 orang, bujet 200k. paket apa yg pas kak?",rekomendasi_paket,sintetis_llm
+bantuin bikin puisi tentang hujan dong kak,lainnya,sintetis_llm
+"Total yang disebutkan waktu pesan tidak sama dengan yang harus saya bayar. Selisihnya lumayan, tolong dijelaskan rinciannya.",keluhan,sintetis_llm
+Teman saya mau wisuda besok dan saya bingung nulis ucapan. Bisa bantu buatin kata-kata yang lucu?,lainnya,sintetis_llm
+"Udah jam segini pesenan belum nyampe juga, gimana sih",keluhan,sintetis_llm
+"Selamat siang, saya ingin memesan Tiramisu Classic dua box untuk acara arisan hari Sabtu.",pemesanan,sintetis_llm
+"aduh bingung bgtt pesen apa, bujet 75 ribu buat 3 orang yaa kaak",rekomendasi_paket,sintetis_llm
+aman gak dimsum keju buat bocil umur 4 tahun,tanya_produk,sintetis_llm
+"Nanti saya kabari lagi kalau urusannya sudah selesai. Terima kasih ya, sampai jumpa.",lainnya,sintetis_llm
+Dulu saya pernah coba bikin dimsum mentai di rumah tapi saosnya pecah. Ada resep yang benar gak?,lainnya,sintetis_llm
+ngemil bareng 5 org pesen apa enaknya,rekomendasi_paket,sintetis_llm
+bedanya mochi mix sm birthday tuh apa ya kak,tanya_produk,sintetis_llm
+gunung tertinggi di dunia apa ya,lainnya,sintetis_llm
+"pengen yg manis2 doang, ada saran gak",rekomendasi_paket,sintetis_llm
+jasa servis hp ada gak sih,lainnya,sintetis_llm
+"kecewa bgt, tiramis nya ga fresh",keluhan,sintetis_llm
+"PULSA SAYA HABIS, BISA ISIIN GAK?",lainnya,sintetis_llm
+bujet 60 ribu buat sendiri apa yg pas,rekomendasi_paket,sintetis_llm
+"Lusa ada pengajian di rumah, tamunya sekitar dua puluh orang. Mau pesan dimsum keju 10 porsi dan mochi mix 3 box.",pemesanan,sintetis_llm
+Kok total bayarnya beda sama yg kakak bilang yaa,keluhan,sintetis_llm
+dimsm nya dingin bgt,keluhan,sintetis_llm
+"punten teh, pesen dimsum keju 3 porsi",pemesanan,sintetis_llm
+"Halo, saya mau pesan buat acara besok. Tolong dicatat dulu ya, nanti saya sebutkan menunya.",pemesanan,sintetis_llm
+BUKA SAMPE JAM BERAPA KAAK,tanya_produk,sintetis_llm
+"hatur nuhun teh, pesen dimsum keju 1 sama dimsum mentai 1 nya",pemesanan,sintetis_llm
+BUDGET 50K DAPET APA AJA NIH,rekomendasi_paket,sintetis_llm
+"Mohon info harga Mochi Mix per kotak, terima kasih.",tanya_produk,sintetis_llm
+"Selamat malam, saya sudah membayar sejak pagi tetapi pesanan belum juga diproses.",keluhan,sintetis_llm
+"kaak pesen yang kemarin lagi yaa, bgtt enaknya 🤤",pemesanan,sintetis_llm
+semalem persib menang gak sih,lainnya,sintetis_llm
+SAMAIN KAYAK PESENAN MINGGU LALU YA KAK,pemesanan,sintetis_llm
+"Mohon maaf, kemasan tiramisu yang saya terima dalam keadaan tumpah dan berantakan.",keluhan,sintetis_llm
+mochi mix nya salah bukan birthday,keluhan,sintetis_llm
+"bingung pesen apa, kasih pilihan paket 100k buat ngemil sore dong",rekomendasi_paket,sintetis_llm
+paket kantor 8 org brp aja yg dipesen 200k,rekomendasi_paket,sintetis_llm
+order tiramis 4 pcs yg dingin ya min,pemesanan,sintetis_llm
+"Hari ini lagi gabut banget dan pengen ngemil. Gak suka pedes, bujet 50k, kombinasi apa yang paling enak?",rekomendasi_paket,sintetis_llm
+"Aku beli tiramisu buat ultah temen. Pas dibuka ternyata tumpah semua ke dus, jadi malu banget kasih ke dia.",keluhan,sintetis_llm
+"Hari ini kirimannya telat banget, padahal aku udah bilang butuhnya sebelum makan siang. Akhirnya tamu keburu pulang.",keluhan,sintetis_llm
+REKOMENDASI DONG KAK BINGUNG,rekomendasi_paket,sintetis_llm
+"Kemarin saya nonton pertandingan bola sampai larut malam. Menurut kamu, tim mana yang bakal juara tahun ini?",lainnya,sintetis_llm
+dah sejam antri blm dilayani,keluhan,sintetis_llm
+pngen manis2 aja 45.000 dpt apa,rekomendasi_paket,sintetis_llm
+tiramisu classic isina naon wae atuh teh,tanya_produk,sintetis_llm
+gaji krywn brp,lainnya,sintetis_llm
+"Aku sudah bayar sesuai total yang dikirim, tapi di nota ada tambahan yang tidak dijelaskan sebelumnya. Mohon dicek.",keluhan,sintetis_llm
+tiramsu 2 ambil sore,pemesanan,sintetis_llm
+bisa bayarin token listrik gak kak,lainnya,sintetis_llm
+"samain kaya pesenan minggu lalu ya kak, buat acara besok",pemesanan,sintetis_llm
+"Selamat sore, saya penasaran soal pekerjaan di tempat ini. Kira-kira gaji untuk karyawan baru berapa?",lainnya,sintetis_llm
+HALOO ADA PAKET BUAT ARISAN GAK 25 ORANG BUDGET 400RB,rekomendasi_paket,sintetis_llm
+"Mochi mix yang saya terima kerasnya seperti sudah lama disimpan. Padahal biasanya lembut, kali ini mengecewakan sekali.",keluhan,sintetis_llm
+"Buat dibawa ke acara reunian hari Minggu, saya pesen mochi birthday 2 box sama tiramisu classic 2 box ya.",pemesanan,sintetis_llm
+"Selamat sore, kardus pesanan saya rusak dan beberapa dimsum menempel pada kemasan.",keluhan,sintetis_llm
+Bolehkah saya mengetahui isi satu kotak Mochi Mix? Terima kasih.,tanya_produk,sintetis_llm
+"Hari Sabtu ini saya kerja sampai sore. Toko buka sampai jam berapa ya, dan hari libur tetap buka?",tanya_produk,sintetis_llm
+Kak chatku kok di-read doang yaa,keluhan,sintetis_llm
+"Selamat siang, saya ingin memesan Tiramisu Classic sebanyak 3 box. Terima kasih.",pemesanan,sintetis_llm
+"Teman-teman mau datang nanti malam dan belum ada makanan. Saya pesan dimsum ori 3 porsi, dimsum mentai 3 porsi, tiramisu 1 box.",pemesanan,sintetis_llm
+Kak Dimsum Mentai sm Original lebih enak yg mana yaa 😋,tanya_produk,sintetis_llm
+pasti persib meunang teu ya wengi ieu teh,lainnya,sintetis_llm
+"Selamat sore, apakah di sini melayani top up saldo dompet digital?",lainnya,sintetis_llm
+aya lowongan kerja teu teh di dieu mah,lainnya,sintetis_llm
+"Dulu pernah coba dimsum ori dan suka. Katanya ada varian baru, apa itu Dimsum Mentai, dan rasanya gimana?",tanya_produk,sintetis_llm
+"mau order dimsum keju 5 porsi, gak pake saus ya",pemesanan,sintetis_llm
+pesen pangsit ayam 2 porsi ambil jam 3,pemesanan,sintetis_llm
+"Pertama kali lihat Pangsit Ayam di sini. Itu pangsit goreng atau rebus, dan isinya ayam semua gak?",tanya_produk,sintetis_llm
+"cara pesennya gmn sih kak, lewat wa aja?",tanya_produk,sintetis_llm
+"pangsit ayam mah favorit, digabungin sama naon enaknya teh",rekomendasi_paket,sintetis_llm
+Halooo kaaak 😊,lainnya,sintetis_llm
+"Pangsit ayam pesanan saya kurang. Tadi sudah saya hitung dua kali di rumah, dan memang tidak sesuai dengan yang dipesan.",keluhan,sintetis_llm
+dimsm keju aman ga buat anak,tanya_produk,sintetis_llm
+MOCHI BIRTHDAY 2 BUAT ACARA LUSA!!,pemesanan,sintetis_llm
+"punten kang, aya paket hemat gak buat ulang tahun? bujet 100k",rekomendasi_paket,sintetis_llm
+pangsit ayam mah pedes teu teh? hatur nuhun,tanya_produk,sintetis_llm
+MAU PESEN PANGSIT AYAM 4 SAMA DIMSUM KEJU 2 PLISS,pemesanan,sintetis_llm
+"abdi hoyong mesen dimsum keju 3 nya, punten teh",pemesanan,sintetis_llm
+Mochi Mix isinya ada berapa biji kaakk 😍,tanya_produk,sintetis_llm
+"Permisi, saya mau pesan Pangsit Ayam 1 porsi dan Dimsum Original 1 porsi, tolong sausnya dipisahkan. Terima kasih.",pemesanan,sintetis_llm
+yaa kak pesen tiramisu classic 1 dimsum ori 1 mochi mix 1 🥰,pemesanan,sintetis_llm
+"ngemil bareng 3 temen enaknya pesen apa, budget 60rb an",rekomendasi_paket,sintetis_llm
+"punten, pesenan abdi teh can sumping nepi ayeuna",keluhan,sintetis_llm
+dimsum keju mah sapaket na aya sabaraha biji teh,tanya_produk,sintetis_llm
+"Punten, mau nawarin paket internet murah teh, hubungi kami nya",lainnya,sintetis_llm
+PESEN SEMUA MENU DIMSUM MASING2 2 PORSI KAK,pemesanan,sintetis_llm
+"Selamat siang, apakah Anda mengetahui berita terbaru mengenai harga BBM hari ini?",lainnya,sintetis_llm
+bisa bayar pakai QRIS atau transfer doang yaaa,tanya_produk,sintetis_llm
+"Kemasannya sobek kak, dimsum keju nya berceceran",keluhan,sintetis_llm
+lokasi dmn sih,tanya_produk,sintetis_llm
+Order jasa desain logo murah!! hubungi kami yaa,lainnya,sintetis_llm
+Terima kasih banyak ya atas obrolannya tadi. Semoga usahanya makin lancar dan sukses terus.,lainnya,sintetis_llm
+Apakah Tiramisu Classic hari ini masih tersedia? Terima kasih.,tanya_produk,sintetis_llm
+tiramsu ga fresh kyknya,keluhan,sintetis_llm
+cara bikin mochi biar kenyal gimana sih,lainnya,sintetis_llm
+"punten, ari presiden sekarang teh saha nya",lainnya,sintetis_llm
+"Waktu buka dus, bau pangsit ayamnya agak basi. Untung belum sempat dimakan, tapi saya jadi ragu pesan lagi.",keluhan,sintetis_llm
+totalna kunaon beda jeung nu disebutkeun tadi teh,keluhan,sintetis_llm
+"Selamat malam, saya ingin memesan Mochi Mix dua box, Dimsum Keju satu porsi, dan Tiramisu Classic satu box. Terima kasih banyak.",pemesanan,sintetis_llm
+"Dapatkan pinjaman online cepat cair tanpa jaminan, klik tautan berikut sekarang juga!",lainnya,sintetis_llm
+atuh dimsum keju aman teu keur budak leutik?,tanya_produk,sintetis_llm
+antri lama bgt dsni,keluhan,sintetis_llm
+"Selamat siang, saya ingin pesan Mochi Birthday satu box dan Dimsum Mentai dua porsi untuk acara keluarga hari Minggu.",pemesanan,sintetis_llm
+pangsit ayam dua porsi tidak pedas ya kak,pemesanan,sintetis_llm
+DIMSUM ORI 10 PCS BUAT NGEMIL,pemesanan,sintetis_llm
+PESEN DIMSUM MENTAI 3 PORSI YA KAK,pemesanan,sintetis_llm
+"dimsum keju nu dipesen teh, nu datang mah dimsum ori atuh",keluhan,sintetis_llm
+Apakah Pangsit Ayam Anda terasa pedas dan aman dikonsumsi anak-anak? Terima kasih.,tanya_produk,sintetis_llm
+"kak ada paket hemat buat nemenin nonton bareng gak, 6 orang, 90k",rekomendasi_paket,sintetis_llm
+"Hai kaak, buat acara arisan ibu2 enaknya pesen apa yaa?",rekomendasi_paket,sintetis_llm
+"sm temen 4 org, duit 80k, pesen apa ya biar kenyang",rekomendasi_paket,sintetis_llm
+"Kami kurang puas, tiramisu yang datang sudah tidak dingin dan teksturnya lembek.",keluhan,sintetis_llm
+"saya kurang suka makanan manis, kira-kira kombinasi apa yang cocok dengan dimsum?",rekomendasi_paket,sintetis_llm
+"blm tau mau beli apa, bujet 25k, sendirian aja",rekomendasi_paket,sintetis_llm
+orderan telat brp lama lg,keluhan,sintetis_llm
+Saya mau liburan ke Bandung akhir pekan ini. Cuaca minggu ini kira-kira cerah atau hujan ya?,lainnya,sintetis_llm
+Tiramisu Classic yang dibeli temen katanya lembut banget. Itu pakai alkohol gak ya? Soalnya keluarga saya muslim semua.,tanya_produk,sintetis_llm
+"mochi birthday 2 teh buat hajatan lusa mah, bisa nya",pemesanan,sintetis_llm
+"dimsum mentainya asam mah, kayaknya teu fresh",keluhan,sintetis_llm
+"yaaa kak aku cuma mau nyobain dikit, 40rb enaknya apa?",rekomendasi_paket,sintetis_llm
+"dus nya sobek pas nyampe, isinya berantakan",keluhan,sintetis_llm
+"yaa kak aku mau yg gurih tapi gak pedes bgtt, apa yaa enaknya?",rekomendasi_paket,sintetis_llm
+kok kurang 1 pangsit ayam,keluhan,sintetis_llm
+teh 25rb mah dapet naon wae nya,rekomendasi_paket,sintetis_llm
+"orderan abdi telat dua jam mah, can sumping keneh",keluhan,sintetis_llm
+"order pangsit ayam 4 porsi ya min, yg gak pedas semua",pemesanan,sintetis_llm
+film horor trbaru apa,lainnya,sintetis_llm
+"Adik saya lagi sakit gigi tapi tetap ingin makanan enak. Untuk dua orang bujet 60 ribu, kira-kira yang lembut apa?",rekomendasi_paket,sintetis_llm
+tiramsu sm dimsm paketin dong 70rb,rekomendasi_paket,sintetis_llm
+tiramsu nya cair semua,keluhan,sintetis_llm
+dimsm ori 1 porsi isi brp,tanya_produk,sintetis_llm
+"Selamat pagi, saya memesan dimsum keju namun yang datang justru dimsum original.",keluhan,sintetis_llm
+p ka,lainnya,sintetis_llm
+yg lebih gurih antara mentai sm keju yg mana kak,tanya_produk,sintetis_llm
+"dimsum mentai mah enak, digabung sama apa atuh teh biar pas",rekomendasi_paket,sintetis_llm
+"Selamat pagi, bisakah Anda menyarankan paket untuk 8 orang dengan anggaran 250.000? Terima kasih banyak.",rekomendasi_paket,sintetis_llm
+"Maaf ganggu malam-malam. Tadi saya salah kirim chat, ternyata bukan ke sini. Mohon dimaklumi ya.",lainnya,sintetis_llm
+kirim ke luar kota bs gk,tanya_produk,sintetis_llm
+Ada LOWONGAN gak yaa buat anak SMA??,lainnya,sintetis_llm
+"Selamat pagi, saya mau memesan seperti biasa ya, Kak. Tolong disiapkan untuk besok. Terima kasih.",pemesanan,sintetis_llm
+"Anak saya lagi diet gula dari dokter. Tiramisu Classic itu manis banget gak ya, atau manisnya biasa aja?",tanya_produk,sintetis_llm
+"Lagi ada arisan di rumah hari Sabtu, ibu-ibu minta camilan. Saya pesan tiramisu classic 3 box sama dimsum ori 2 porsi.",pemesanan,sintetis_llm
+pngsit ayam 3 dimsm ori 2 mochi mix 1,pemesanan,sintetis_llm
+"Selamat siang, saya ingin bertanya kombinasi menu yang paling sering dipesan.",rekomendasi_paket,sintetis_llm
+isiin pulsa dong kak,lainnya,sintetis_llm
+mksh kak,lainnya,sintetis_llm
+Saya ingin mengetahui perbedaan antara Dimsum Mentai dan Dimsum Keju.,tanya_produk,sintetis_llm
+"tiramis sm dimsum ori cocok dipaketin gak? buat berdua, 70rb",rekomendasi_paket,sintetis_llm
+"pesen 2 mochi birthday sm 1 tiramis buat besok sore, ambil jam 3 ya",pemesanan,sintetis_llm
+PANGSIT AYAM ITU PEDAS NGGAK SIH,tanya_produk,sintetis_llm
+"dimsum ori 4 porsi atuh teh, ambil jam 3 nya",pemesanan,sintetis_llm
+resep pangsit ayam yg renyah dong,lainnya,sintetis_llm
+SIAPA SIH JUARA PIALA DUNIA TAHUN KEMARIN??,lainnya,sintetis_llm
+"Tadi temen kantor kasih tiramisu dari sini, enak banget. Itu Tiramisu Classic bukan ya, dan biasanya ready tiap hari gak?",tanya_produk,sintetis_llm
+"atuh tiramisuna tumpah kabeh, kumaha ieu",keluhan,sintetis_llm
+pesen dimsum mentai 3 sausnya dipisah ya,pemesanan,sintetis_llm
+"sok atuh teh, siap",lainnya,sintetis_llm
+"teh, naon beritana bensin naek teu?",lainnya,sintetis_llm
+Tiramisu Classic masih ada gak yaa hari ini kaak,tanya_produk,sintetis_llm
+"bujet 90.000 buat 6 orang kaak, bagusnya kombinasi apa yaa 😋",rekomendasi_paket,sintetis_llm
+buka jam brp aja kak? hari minggu buka gak,tanya_produk,sintetis_llm
+dimsum mentai asm,keluhan,sintetis_llm
+cara bkin tiramsu gmn,lainnya,sintetis_llm
+sipp kak,lainnya,sintetis_llm
+pangsit ayam isinya apa aja kak,tanya_produk,sintetis_llm
+"pesen tiramisu 1 box teh, ambil jam 4 nya, hatur nuhun",pemesanan,sintetis_llm
+"Besok keluarga saya mau kumpul di rumah, ada sekitar 8 orang. Bingung pesan apa, bujet sekitar 200 ribu, ada saran?",rekomendasi_paket,sintetis_llm
+pangsit ayam sehari bs tahan ga,tanya_produk,sintetis_llm
+total tagihannya kok beda sm yg disebut di awal sih,keluhan,sintetis_llm
+Gempa kemarin di mana sih kaak??,lainnya,sintetis_llm
+"Selamat siang, pesanan saya belum tiba padahal sudah melewati jadwal yang dijanjikan.",keluhan,sintetis_llm
+chat gw dr kmrn gak dibales2 sm sekali,keluhan,sintetis_llm
+"penasaran mah, mochi mix 1 pcs we teh",pemesanan,sintetis_llm
+tolong buatkan esai singkat tentang pentingnya menjaga lingkungan sekitar,lainnya,sintetis_llm
+budget 50rb enaknya apa,rekomendasi_paket,sintetis_llm
+Kak rekomendasi lagu galau yg lagi hits apa yaa 🎧,lainnya,sintetis_llm
+Punya menu lain selain dimsum gak yaa kak?,tanya_produk,sintetis_llm
+"kok dimsum mentai nya kurang sih, ga sesuai yg gw pesen",keluhan,sintetis_llm
+aya sabaraha rasa nya mochi mix teh,tanya_produk,sintetis_llm
+Saya kecewa dengan keterlambatan pesanan yang rencananya untuk acara ulang tahun keluarga.,keluhan,sintetis_llm
+"Suami saya tidak suka pedas dan anak-anak suka yang manis. Untuk berempat, paket apa yang pas dengan bujet 100k?",rekomendasi_paket,sintetis_llm
+Saya sudah mengantre lebih dari satu jam di gerai dan belum juga dilayani.,keluhan,sintetis_llm
+"Saya punya toko online baju dan lagi cari reseller baru. Gabung yuk, bisa dikerjakan dari rumah!",lainnya,sintetis_llm
+"punten, buat 2 orang bujet 70k paket naon nu pas?",rekomendasi_paket,sintetis_llm
+"pesen mochi mix 1 box sm pangsit ayam 2 porsi, ambil jam 7 malem ya",pemesanan,sintetis_llm
+"Pesanan saya dijanjikan sampai jam dua siang. Sekarang sudah sore dan belum ada kabar, padahal sudah saya tanyakan berkali-kali.",keluhan,sintetis_llm
+"atuh teh yg gurih gurih mah apa aja, bujet 35 ribu",rekomendasi_paket,sintetis_llm
+mochi birthday mah cocok keur acara ulang tahun budak teu teh?,tanya_produk,sintetis_llm
+"Lagi ngadain syukuran kecil-kecilan. Pesan pangsit ayam 4 porsi, dimsum keju 4 porsi, sama mochi mix 2 box ya.",pemesanan,sintetis_llm
+dimsum keju gk dtg,keluhan,sintetis_llm
+tiramis 1,pemesanan,sintetis_llm
+rasa mochi mix ada apa aja blm tau nih,tanya_produk,sintetis_llm
+cuaca sumedang hr ini ujan gk,lainnya,sintetis_llm

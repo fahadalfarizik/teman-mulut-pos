@@ -15,6 +15,7 @@ build/
 # Python / FastAPI & Streamlit / Data Science
 __pycache__/
 *.py[cod]
+*.pyc
 *$py.class
 .venv/
 venv/
@@ -24,6 +25,7 @@ env/
 *.gpx
 *.fit
 .streamlit/secrets.toml
+ai-service/storage/chroma/
 
 # IDE & Editor Settings
 .vscode/
@@ -34,3 +36,21 @@ env/
 # OS Metadata
 .DS_Store
 Thumbs.db
+# Environment and credentials
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.dump
+*.sql.bak
+
+# Python testing and caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Deployment metadata
+.vercel/

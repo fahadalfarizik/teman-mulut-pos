@@ -1,0 +1,28 @@
+
+const PRODUCT_IMAGES = {
+  DIMSUM_GORENG_KEJU_2: 'DIMSUM_GORENG_KEJU_2.jpg',
+  DIMSUM_MENTAI_6: 'DIMSUM_MENTAI_6.jpg',
+  DIMSUM_ORIGINAL_4: 'DIMSUM_ORIGINAL_4.jpg',
+  DIMSUM_ORIGINAL_6: 'DIMSUM_ORIGINAL_6.jpg',
+
+  MOCHI_BIRTHDAY_PREMIUM: 'MOCHI_BIRTHDAY_PREMIUM.jpg',
+  MOCHI_BIRTHDAY_REGULER: 'MOCHI_BIRTHDAY_REGULER.jpg',
+  MOCHI_MIX_3: 'MOCHI_MIX_3.jpg',
+  MOCHI_MIX_6: 'MOCHI_MIX_6.jpg',
+  MOCHI_TIRAMISU: 'MOCHI_TIRAMISU.jpg',
+
+  PANGSIT_AYAM_GORENG_7: 'PANGSIT_AYAM_GORENG_7.jpg',
+  PANGSIT_AYAM_KUAH_7: 'PANGSIT_AYAM_KUAH_7.jpg',
+
+  TIRAMISU_CLASSIC: 'TIRAMISU_CLASSIC.jpg',
+}
+
+export function getProductImage(sku) {
+  if (!Object.hasOwn(PRODUCT_IMAGES, sku)) {
+    return null
+  }
+
+  const filename = PRODUCT_IMAGES[sku]
+
+  return `${import.meta.env.BASE_URL}products/${filename}`
+}
