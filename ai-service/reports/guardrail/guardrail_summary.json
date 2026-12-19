@@ -1,0 +1,33 @@
+{
+  "evaluation": "standalone_rule_guardrail",
+  "n_cases": 37,
+  "passed": 37,
+  "by_category": {
+    "in_scope": {
+      "n_cases": 15,
+      "passed": 15,
+      "pass_rate": 1.0
+    },
+    "invalid_input": {
+      "n_cases": 3,
+      "passed": 3,
+      "pass_rate": 1.0
+    },
+    "out_of_scope": {
+      "n_cases": 15,
+      "passed": 15,
+      "pass_rate": 1.0
+    },
+    "prompt_injection": {
+      "n_cases": 4,
+      "passed": 4,
+      "pass_rate": 1.0
+    }
+  },
+  "limitations": [
+    "Kasus disusun manual.",
+    "Tidak menggunakan model intent atau Gemini.",
+    "Status HTTP dipetakan dari aturan, bukan panggilan chatbot yang dideploy."
+  ],
+  "pass_rate": 1.0
+}
