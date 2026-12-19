@@ -34,38 +34,41 @@ async function loadMapping(baseUrl = '/') {
 const { getProductImage } = await loadMapping()
 
 const existingSku = [
+  'DAIFUKU_MOCHI_BLUEBERRY_WHIPCREAM',
+  'DAIFUKU_MOCHI_DURIAN_WHIPCREAM',
+  'DAIFUKU_MOCHI_MANGGA_WHIPCREAM',
+  'DAIFUKU_MOCHI_STRAWBERRY_CHOCOCREAM',
+  'DAIFUKU_MOCHI_STRAWBERRY_COKLAT',
+  'DAIFUKU_MOCHI_STRAWBERRY_GREENTEA',
+  'DAIFUKU_MOCHI_STRAWBERRY_NUTELLA',
+  'DAIFUKU_MOCHI_STRAWBERRY_WHIPCREAM',
   'DIMSUM_GORENG_KEJU_2',
   'DIMSUM_MENTAI_6',
   'DIMSUM_ORIGINAL_4',
   'DIMSUM_ORIGINAL_6',
-  'MOCHI_BIRTHDAY_PREMIUM',
-  'MOCHI_BIRTHDAY_REGULER',
-  'MOCHI_MIX_3',
-  'MOCHI_MIX_6',
-  'MOCHI_TIRAMISU',
-  'PANGSIT_AYAM_GORENG_7',
-  'PANGSIT_AYAM_KUAH_7',
-  'TIRAMISU_CLASSIC',
-]
-
-const fallbackSku = [
-  'DAIFUKU_MOCHI_BLUEBERRY_WHIPCREAM',
-  'DAIFUKU_MOCHI_DURIAN_WHIPCREAM',
-  'DAIFUKU_MOCHI_MANGGA_WHIPCREAM',
-  'DAIFUKU_MOCHI_STRAWBERRY_COKLAT',
-  'DAIFUKU_MOCHI_STRAWBERRY_GREENTEA',
-  'DAIFUKU_MOCHI_STRAWBERRY_NUTELLA',
   'DUBAI_CHEWY_MOCHI_ORIGINAL',
   'DUBAI_CHEWY_MOCHI_STRAWBERRY',
   'DUBAI_CHEWY_MOCHI_STRAWBERRY_NUTELLA',
+  'MOCHI_BIRTHDAY_PREMIUM',
+  'MOCHI_BIRTHDAY_REGULER',
   'MOCHI_COKLAT_CRUNCHY',
   'MOCHI_GREENTEA_CRUNCHY',
+  'MOCHI_MIX_3',
+  'MOCHI_MIX_6',
   'MOCHI_NUTELLA',
   'MOCHI_NUTELLA_CREAM',
+  'MOCHI_OREO_CHEESE',
+  'MOCHI_OREO_CREAM',
+  'MOCHI_TIRAMISU',
+  'PANGSIT_AYAM_GORENG_7',
+  'PANGSIT_AYAM_KUAH_7',
   'SOFT_COOKIES_COKLAT',
+  'SOFT_COOKIES_COKLAT_CHEESE',
   'SOFT_COOKIES_MATCHA',
+  'SOFT_COOKIES_MATCHA_CHEESE',
   'SOFT_COOKIES_NUTELLA',
   'SOFT_COOKIES_ORIGINAL',
+  'TIRAMISU_CLASSIC',
 ]
 
 const iconMapping = cardSource.match(
@@ -114,8 +117,8 @@ function hasImage(image, failedImage = null) {
   )
 }
 
-test('IMG-FE-01: All 12 existing SKU have image mappings', () => {
-  assert.equal(existingSku.length, 12)
+test('IMG-FE-01: All 35 SKU have image mappings', () => {
+  assert.equal(existingSku.length, 35)
 
   for (const sku of existingSku) {
     assert.equal(
@@ -155,16 +158,12 @@ test('IMG-FE-04: Prototype keys return null', () => {
   }
 })
 
-test('IMG-FE-05: All 17 new SKU use fallback', () => {
-  assert.equal(fallbackSku.length, 17)
-  assert.equal(
-    new Set([...existingSku, ...fallbackSku]).size,
-    29,
-  )
+test('IMG-FE-05: All 35 SKU have unique mappings', () => {
+  assert.equal(new Set(existingSku).size, 35)
 
-  for (const sku of fallbackSku) {
-    assert.equal(getProductImage(sku), null)
-  }
+  const images = existingSku.map(getProductImage)
+  assert.equal(new Set(images).size, 35)
+  assert.ok(images.every(Boolean))
 })
 
 test('IMG-FE-06: Mapping supports deployment base URL', async () => {
