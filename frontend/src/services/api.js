@@ -8,7 +8,7 @@ const baseURL = configuredBase.endsWith('/api') ? configuredBase + '/v1' : confi
 
 const api = axios.create({
   baseURL,
-  timeout: 10000,
+  timeout: 30000,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -109,6 +109,81 @@ export async function createTransaction(items, method) {
 
   return response.data.data
 }
+
+
+let demoCredentials = null
+
+export async function loginDemo(username, password) {
+  if (!username || !password || username.includes(':')) {
+    throw new Error('Username atau password tidak valid.')
+  }
+
+  const target = new URL(baseURL, window.location.origin)
+
+  if (target.protocol !== 'https:' &&
+      !['localhost', '127.0.0.1'].includes(target.hostname)) {
+    throw new Error('Koneksi login harus menggunakan HTTPS.')
+  }
+
+  const credentials = { username, password }
+
+  const response = await api.get('/auth/session', {
+    auth: credentials,
+    timeout: 15000,
+  })
+
+  if (
+    response.data?.status !== 'success' ||
+    response.data?.data?.authenticated !== true
+  ) {
+    throw new Error('Respons autentikasi tidak valid.')
+  }
+
+  demoCredentials = credentials
+  return true
+}
+
+export function logoutDemo() {
+  demoCredentials = null
+}
+
+api.interceptors.request.use((config) => {
+  if (demoCredentials) {
+    const expected = new URL(baseURL, window.location.origin)
+    const target = new URL(
+      api.getUri(config),
+      window.location.origin
+    )
+
+    if (target.origin !== expected.origin) {
+      throw new Error('Tujuan API tidak diizinkan.')
+    }
+
+    config.auth = demoCredentials
+  }
+
+  return config
+})
+
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const sent = error.config?.auth
+
+    if (
+      error.response?.status === 401 &&
+      demoCredentials &&
+      sent?.username === demoCredentials.username &&
+      sent?.password === demoCredentials.password
+    ) {
+      logoutDemo()
+      window.dispatchEvent(new Event('demo:unauthorized'))
+    }
+
+    return Promise.reject(error)
+  }
+)
 
 export default api
 
