@@ -22,7 +22,7 @@ const FEATURES = [
   {
     title: 'Rekomendasi Menu',
     description:
-      'Temukan kombinasi menu berdasarkan anggaran dan jumlah orang menggunakan harga katalog lokal.',
+      'Temukan kombinasi menu berdasarkan anggaran dan jumlah orang melalui rekomendasi paket dari layanan AI.',
     icon: Lightbulb,
   },
   {
@@ -41,11 +41,11 @@ export default function AiAssistantPage({
 
   function handleImport(items) {
     if (!Array.isArray(items) || items.length === 0) {
-      return
+      return false
     }
 
     if (typeof onImport !== 'function') {
-      return
+      return false
     }
 
     const imported = onImport(items)
@@ -53,6 +53,7 @@ export default function AiAssistantPage({
     if (imported) {
       setIsModalOpen(false)
     }
+    return Boolean(imported)
   }
 
   return (
@@ -70,7 +71,7 @@ export default function AiAssistantPage({
         <p className="max-w-2xl text-sm leading-relaxed text-text-secondary">
           Bantu kasir memahami pesan pelanggan,
           menemukan kombinasi menu, dan mencari
-          informasi katalog melalui asisten lokal.
+          informasi katalog melalui layanan AI.
         </p>
       </header>
 
@@ -162,15 +163,14 @@ export default function AiAssistantPage({
 
         <div className="space-y-1">
           <p className="text-sm font-semibold text-primary">
-            Mode demo — belum terhubung ke FastAPI
+            Teman AI menggunakan layanan AI tim
           </p>
 
           <p className="text-xs leading-relaxed text-primary">
-            Ekstraksi menggunakan parser lokal.
-            Rekomendasi dibuat dari harga katalog,
-            sedangkan Tanya Menu membaca informasi
-            produk yang tersedia. Belum menggunakan
-            model AI asli atau layanan eksternal.
+            Permintaan diteruskan oleh Express ke FastAPI.
+            Gunakan mode otomatis untuk klasifikasi intent, atau
+            pilih fitur tertentu. Hasil pesanan dan paket tetap
+            harus diperiksa oleh kasir sebelum masuk keranjang.
           </p>
         </div>
       </div>

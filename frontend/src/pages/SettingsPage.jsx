@@ -341,10 +341,9 @@ export default function SettingsPage({
 
           <StatusRow
             icon={Sparkles}
-            title="Teman AI Lokal"
-            description="Ekstraksi teks, rekomendasi, dan Tanya Menu menggunakan aturan lokal."
-            status="Demo lokal"
-            positive
+            title="Teman AI"
+            description="Routing intent, ekstraksi, rekomendasi dan Tanya Menu melalui Express."
+            status="API AI"
           />
 
           <StatusRow
@@ -364,8 +363,8 @@ export default function SettingsPage({
           <StatusRow
             icon={WifiOff}
             title="FastAPI AI"
-            description="Asisten belum menggunakan endpoint layanan AI."
-            status="Belum terintegrasi"
+            description="Express meneruskan permintaan ke layanan FastAPI tim AI; ketersediaan bergantung pada server."
+            status="Perlu cek koneksi"
           />
 
           <StatusRow

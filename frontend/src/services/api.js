@@ -2,10 +2,12 @@ import axios from 'axios'
 import { getProductImage } from '../data/productImages'
 
 
+// VITE_API_BASE_URL should point at the Express API, never at FastAPI.
+const configuredBase = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/+$/, '')
+const baseURL = configuredBase.endsWith('/api') ? configuredBase + '/v1' : configuredBase
+
 const api = axios.create({
-  baseURL:
-    import.meta.env.VITE_API_BASE_URL ||
-    'http://localhost:5000/api',
+  baseURL,
   timeout: 10000,
   headers: {
     'Content-Type': 'application/json',
@@ -18,7 +20,7 @@ export function getApiErrorMessage(error) {
     error?.code === 'ECONNABORTED' ||
     error?.code === 'ETIMEDOUT'
   ) {
-    return 'Server terlalu lama merespons. Periksa koneksi backend.'
+    return 'Server terlalu lama merespons. Coba lagi atau lanjutkan secara manual.'
   }
 
   const backendMessage = error?.response?.data?.message
@@ -109,3 +111,19 @@ export async function createTransaction(items, method) {
 }
 
 export default api
+
+// All AI credentials are configured on the backend only.
+const AI_ENDPOINTS = new Set(['predict-intent', 'extract-order', 'recommend-bundle', 'ask-menu', 'route-intent'])
+
+export async function requestAi(endpoint, payload, signal) {
+  if (!AI_ENDPOINTS.has(endpoint)) throw new Error('Fitur AI tidak dikenal.')
+  const response = await api.post('/ai/' + endpoint, payload, {
+    timeout: 130000,
+    signal,
+  })
+  if (response.data?.status !== 'success' ||
+      !response.data.data || typeof response.data.data !== 'object') {
+    throw new Error('Format respons layanan AI tidak valid.')
+  }
+  return response.data.data
+}
