@@ -6,7 +6,6 @@ import os
 from pathlib import Path
 import re
 import time
-
 import httpx
 from dotenv import load_dotenv
 
@@ -216,7 +215,33 @@ def run(cfg, discovery=False):
         if not isinstance(info, dict) or info.get("url"):
             raise ValueError("Bot memakai webhook. Gunakan bot baru atau nonaktifkan webhook dahulu dengan persetujuan tim.")
         def route(payload):
-            response = client.post(cfg.ai_url + "/api/v1/route-intent", json=payload)
+            username = os.getenv("AI_SERVICE_USERNAME", "")
+            password = os.getenv("AI_SERVICE_PASSWORD", "")
+
+            if bool(username) != bool(password):
+                raise ValueError("Kredensial AI Service tidak lengkap.")
+
+            if username and not cfg.ai_url.startswith("https://"):
+                raise ValueError("Basic Auth membutuhkan URL HTTPS.")
+
+            auth = (
+                httpx.BasicAuth(username, password)
+                if username and password
+                else None
+            )
+
+            response = client.post(
+                cfg.ai_url + "/api/v1/route-intent",
+                json=payload,
+                auth=auth,
+                headers={
+                    "ngrok-skip-browser-warning": "true"
+                },
+                timeout=httpx.Timeout(120.0, connect=10.0)
+            )
+
+            print(f"AI route-intent: HTTP {response.status_code}")
+
             return response.status_code, response.json()
 
         bot = Bot(cfg.allowed_chat_ids, route, api.send)
