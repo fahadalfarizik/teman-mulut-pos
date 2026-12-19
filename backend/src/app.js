@@ -56,6 +56,11 @@ if (production || process.env.DEMO_AUTH_ENABLED === 'true') {
 
 app.use('/api', demoAuth);
 
+app.get('/api/v1/auth/session', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({ status: 'success', data: { authenticated: true } });
+});
+
 if (production || process.env.DEMO_AUTH_ENABLED === 'true') {
   app.use('/api/v1/ai', rateLimit({
     windowMs: 60 * 1000,
