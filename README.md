@@ -26,7 +26,7 @@ beverage businesses with an integrated Generative AI assistant.
     frontend/    React, Vite, Tailwind CSS
     backend/     Express, Node.js, PostgreSQL
     ai-service/  Python, FastAPI, Gemini, RAG
-    dashboard/   Data Science workspace
+    dashboard/   Streamlit analytics, datasets, EDA and forecasting
 
 ## Architecture
 
@@ -67,6 +67,15 @@ Set PORT=5050 for the frontend development proxy.
 See ai-service/README.md and
 ai-service/docs/AI_API_HANDOFF.md.
 
+### Data Science
+
+    cd dashboard
+    python -m pip install -r requirements.txt
+    python -m unittest discover -s tests -v
+    streamlit run app.py
+
+The dashboard supports explicitly selected simulated data, CSV and read-only POS API data. See [integration verification](dashboard/INTEGRATION_VERIFICATION.md).
+
 ## Catalog Status
 
 - 35 registered SKUs
@@ -99,15 +108,16 @@ ai-service/docs/AI_API_HANDOFF.md.
 | Component | Platform |
 | --- | --- |
 | Frontend | Vercel |
-| Backend | Render |
+| Backend | Vercel |
 | Database | Neon PostgreSQL |
-| AI Service | FastAPI HTTPS endpoint |
+| AI Service | FastAPI HTTPS endpoint (temporary tunnel) |
+| Dashboard | Streamlit Community Cloud (planned integrated deployment) |
 
 ## Development Status
 
 Frontend, backend and AI integration have been tested locally.
-Online deployment and verification are pending.
-Data Science integration is pending.
+Frontend and Express backend have been deployed to Vercel, with Neon PostgreSQL. Deployment verification of this new integration remains pending.
+The Data Science source is consolidated under dashboard/ from Xatria7/teman-mulut-ds@794379d. See [dashboard/README.md](dashboard/README.md) for integrated deployment and verification steps. Integrated Streamlit deployment and live API verification remain pending.
 Telegram integration remains a prototype.
 QRIS is manual payment recording, not a payment gateway.
 
