@@ -7,6 +7,7 @@ import {
   CalendarDays,
   ChartNoAxesCombined,
   Database,
+  ExternalLink,
   LoaderCircle,
   Package,
   QrCode,
@@ -17,6 +18,7 @@ import {
 } from 'lucide-react'
 
 import { formatRupiah } from '../utils/formatRupiah'
+import { getDsDashboardUrl } from '../utils/dsDashboard'
 
 function getLocalDateKey(value) {
   const date = new Date(value)
@@ -501,6 +503,25 @@ export default function AnalyticsPage({
           pada backend Express dan PostgreSQL.
         </p>
       </header>
+
+      <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-white p-4">
+        <div className="space-y-1">
+          <h2 className="text-sm font-bold text-text-primary">Dashboard Data Science</h2>
+          <p className="text-xs text-text-secondary">Analisis mendalam dan proyeksi penjualan 7 hari berdasarkan sumber data yang dipilih.</p>
+        </div>
+        {getDsDashboardUrl(import.meta.env.VITE_DS_DASHBOARD_URL) ? (
+          <a
+            className="inline-flex items-center gap-2 rounded-lg bg-primary-soft px-3 py-2 text-sm font-semibold text-primary"
+            href={getDsDashboardUrl(import.meta.env.VITE_DS_DASHBOARD_URL)}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Buka dashboard <ExternalLink size={16} aria-hidden="true" />
+          </a>
+        ) : (
+          <p className="text-xs text-text-secondary">Tautan dashboard belum dikonfigurasi.</p>
+        )}
+      </section>
 
       {/* SUMBER DATA */}
       <div

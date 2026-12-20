@@ -1,4 +1,4 @@
-﻿const crypto = require('node:crypto');
+const crypto = require('node:crypto');
 
 function safeEqual(a, b) {
   const left = crypto.createHash('sha256').update(a).digest();
@@ -43,6 +43,20 @@ function demoAuth(req, res, next) {
       const validPassword = safeEqual(suppliedPassword, password);
 
       if (validUser && validPassword) return next();
+
+      // Analytics credentials can read transaction history and product metadata only.
+      const dsUser = process.env.DS_READ_USERNAME;
+      const dsPassword = process.env.DS_READ_PASSWORD;
+      if (dsUser && dsPassword && dsUser !== username && dsPassword !== password &&
+          safeEqual(suppliedUser, dsUser) && safeEqual(suppliedPassword, dsPassword)) {
+        if (req.method === 'GET' && ['/v1/products', '/v1/transactions'].includes(req.path)) {
+          return next();
+        }
+        return res.status(403).json({
+          status: 'error',
+          message: 'Akun analitik hanya memiliki akses baca data POS',
+        });
+      }
     }
   }
 
